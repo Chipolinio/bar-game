@@ -29,6 +29,9 @@ public class PrototypeBoard : MonoBehaviour
     private GameObject overlay;
     private Text overlayText;
     private Button overlayContinue;
+    private GameObject menuScreen;
+    private GameObject pauseScreen;
+    private Button pauseButton;
     private GameObject supplyControls;
     private Button returnSupplyButton;
     private static readonly string[,] SupplyOptions =
@@ -38,7 +41,9 @@ public class PrototypeBoard : MonoBehaviour
         { "rum", "lime", "mint" }
     };
 
-    private void Start()
+    private void Start() { Build(true); }
+
+    private void Build(bool openMenu)
     {
         ingredients = GetComponent<PrototypeIngredients>();
         shift = new PrototypeShift();
@@ -121,6 +126,83 @@ public class PrototypeBoard : MonoBehaviour
 
             if (i < StartingIngredients.Length) CreateCard(i, StartingIngredients[i]);
         }
+        CreateNavigation();
+        if (openMenu) ShowMenu();
+    }
+
+    private Button NavigationButton(string name, Transform parent, string text, Vector2 position,
+        UnityEngine.Events.UnityAction action)
+    {
+        var image = CreateImage(name, parent, new Color(0.55f, 0.32f, 0.16f));
+        image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        image.rectTransform.sizeDelta = new Vector2(420, 85);
+        image.rectTransform.anchoredPosition = position;
+        CreateText("Label", image.transform, 30).text = text;
+        var button = image.gameObject.AddComponent<Button>();
+        button.onClick.AddListener(action);
+        return button;
+    }
+
+    private GameObject NavigationScreen(string name, string heading)
+    {
+        var screen = CreateImage(name, canvas.transform, new Color(0, 0, 0, 0.9f));
+        Stretch(screen.rectTransform);
+        var title = CreateText("Heading", screen.transform, 48);
+        title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        title.rectTransform.sizeDelta = new Vector2(1200, 100);
+        title.rectTransform.anchoredPosition = new Vector2(0, 270);
+        title.text = heading;
+        return screen.gameObject;
+    }
+
+    private void CreateNavigation()
+    {
+        pauseButton = NavigationButton("Pause", canvas.transform, "Пауза", new Vector2(0, 455), OpenPause);
+        pauseButton.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 65);
+    }
+
+    private void ShowMenu()
+    {
+        pauseButton.gameObject.SetActive(false);
+        menuScreen = NavigationScreen("Main menu", "Vinyl Bar");
+        NavigationButton("Start shift", menuScreen.transform, "Начать смену", new Vector2(0, 40), () =>
+        {
+            Destroy(menuScreen);
+            menuScreen = null;
+            pauseButton.gameObject.SetActive(true);
+        });
+        NavigationButton("Quit", menuScreen.transform, "Выход", new Vector2(0, -85), Application.Quit);
+    }
+
+    private void OpenPause()
+    {
+        if (menuScreen != null || pauseScreen != null || shift.Phase == PrototypeShiftPhase.Finished) return;
+        pauseScreen = NavigationScreen("Pause screen", "Пауза");
+        NavigationButton("Resume", pauseScreen.transform, "Продолжить", new Vector2(0, 90), ClosePause);
+        NavigationButton("Restart", pauseScreen.transform, "Начать заново", new Vector2(0, -25), () => ConfirmPauseAction(true));
+        NavigationButton("Menu", pauseScreen.transform, "Главное меню", new Vector2(0, -140), () => ConfirmPauseAction(false));
+    }
+
+    private void ClosePause()
+    {
+        if (pauseScreen != null) Destroy(pauseScreen);
+        pauseScreen = null;
+    }
+
+    private void ConfirmPauseAction(bool restart)
+    {
+        ClosePause();
+        pauseScreen = NavigationScreen("Confirm pause action", "Текущая смена будет потеряна");
+        NavigationButton("Confirm", pauseScreen.transform, "Подтвердить", new Vector2(0, 40), () =>
+        {
+            ClosePause();
+            ResetGame(!restart);
+        });
+        NavigationButton("Cancel", pauseScreen.transform, "Отмена", new Vector2(0, -75), () =>
+        {
+            ClosePause();
+            OpenPause();
+        });
     }
 
     private void CreateCard(int index, string id)
@@ -311,6 +393,7 @@ public class PrototypeBoard : MonoBehaviour
         }
         overlay.SetActive(true);
         overlay.transform.SetAsLastSibling();
+        if (pauseButton != null) pauseButton.transform.SetAsLastSibling();
         overlayText.text = content;
         overlayContinue.onClick.RemoveAllListeners();
         overlayContinue.gameObject.SetActive(action != null);
@@ -334,9 +417,19 @@ public class PrototypeBoard : MonoBehaviour
             shift.Reputation == 0 ? "Репутация закончилась" : "Недостаточная выручка";
         ShowOverlay(result + "\n" + reason + "\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation,
             "Играть снова", RestartShift);
+        AddResultMenu();
     }
 
-    private void RestartShift()
+    private void AddResultMenu()
+    {
+        pauseButton.gameObject.SetActive(false);
+        NavigationButton("Result menu", overlay.transform, "Главное меню", new Vector2(350, -395), () => ResetGame(true))
+            .GetComponent<RectTransform>().sizeDelta = new Vector2(240, 70);
+    }
+
+    private void RestartShift() { ResetGame(false); }
+
+    private void ResetGame(bool openMenu)
     {
         Destroy(canvas.gameObject);
         for (int i = 0; i < cards.Length; i++) cards[i] = null;
@@ -344,7 +437,9 @@ public class PrototypeBoard : MonoBehaviour
         selectedCustomer = 0;
         overlay = null;
         supplyControls = null;
-        Start();
+        menuScreen = null;
+        pauseScreen = null;
+        Build(openMenu);
     }
 
     private void ConfirmRefusal()
@@ -394,7 +489,10 @@ public class PrototypeBoard : MonoBehaviour
             "\nБонус за авторский напиток: $" + result.CreativeBonus + "\nИтого: $" + result.TotalPayment +
             "\nИзменение репутации: " + (shift.Reputation - before);
         if (shift.Phase == PrototypeShiftPhase.Finished)
+        {
             ShowOverlay(message + "\nПоражение: репутация закончилась.\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation, "Играть снова", RestartShift);
+            AddResultMenu();
+        }
         else
             ShowOverlay(message, "Продолжить", ContinueResult);
         return true;
