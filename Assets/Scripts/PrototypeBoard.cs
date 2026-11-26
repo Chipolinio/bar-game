@@ -657,6 +657,7 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
 {
     private PrototypeBoard board;
     private CanvasGroup group;
+    private Canvas dragCanvas;
     private Text label;
     public int Slot { get; private set; }
     public RectTransform Rect { get; private set; }
@@ -709,6 +710,9 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
     public void OnBeginDrag(PointerEventData eventData)
     {
         transform.SetAsLastSibling();
+        dragCanvas = gameObject.AddComponent<Canvas>();
+        dragCanvas.overrideSorting = true;
+        dragCanvas.sortingOrder = 10;
         group.blocksRaycasts = false;
         board.Drag(this, eventData);
     }
@@ -718,6 +722,7 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
     public void OnEndDrag(PointerEventData eventData)
     {
         board.Drop(this, eventData);
+        Destroy(dragCanvas);
         group.blocksRaycasts = true;
     }
 }
