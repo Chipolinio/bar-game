@@ -6,6 +6,7 @@ public enum PrototypeShiftPhase
     Playing,
     ServeResult,
     Supply,
+    SupplyClearing,
     Finished
 }
 
@@ -111,7 +112,7 @@ public sealed class PrototypeShift
 
     public bool TryDiscard()
     {
-        if (Phase != PrototypeShiftPhase.Playing) return false;
+        if (Phase != PrototypeShiftPhase.Playing && Phase != PrototypeShiftPhase.SupplyClearing) return false;
         if (Balance > 0) Balance--;
         return true;
     }
@@ -123,6 +124,20 @@ public sealed class PrototypeShift
 
         Phase = Outcome == PrototypeShiftOutcome.None
             ? PrototypeShiftPhase.Supply : PrototypeShiftPhase.Finished;
+        return true;
+    }
+
+    public bool BeginSupplyClearing()
+    {
+        if (Phase != PrototypeShiftPhase.Supply) return false;
+        Phase = PrototypeShiftPhase.SupplyClearing;
+        return true;
+    }
+
+    public bool ReturnToSupply()
+    {
+        if (Phase != PrototypeShiftPhase.SupplyClearing) return false;
+        Phase = PrototypeShiftPhase.Supply;
         return true;
     }
 

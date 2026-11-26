@@ -28,6 +28,14 @@ public class PrototypeBoard : MonoBehaviour
     private GameObject overlay;
     private Text overlayText;
     private Button overlayContinue;
+    private GameObject supplyControls;
+    private Button returnSupplyButton;
+    private static readonly string[,] SupplyOptions =
+    {
+        { "lime", "mint", "rum" },
+        { "strawberry", "sugar", "soda" },
+        { "rum", "lime", "mint" }
+    };
 
     private void Start()
     {
@@ -93,6 +101,14 @@ public class PrototypeBoard : MonoBehaviour
         RefreshDetails();
 
         CreateCustomers();
+        var back = CreateImage("Return to supply", canvas.transform, new Color(0.55f, 0.32f, 0.16f));
+        back.rectTransform.anchorMin = back.rectTransform.anchorMax = new Vector2(0.5f, 0);
+        back.rectTransform.sizeDelta = new Vector2(400, 75);
+        back.rectTransform.anchoredPosition = new Vector2(0, 80);
+        CreateText("Label", back.transform, 25).text = "Вернуться к поставке";
+        returnSupplyButton = back.gameObject.AddComponent<Button>();
+        returnSupplyButton.onClick.AddListener(ReturnToSupply);
+        back.gameObject.SetActive(false);
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -102,28 +118,93 @@ public class PrototypeBoard : MonoBehaviour
             slots[i].sizeDelta = new Vector2(164, 174);
             slots[i].anchoredPosition = new Vector2((i % 4 - 1.5f) * 186, (1 - i / 4) * 190);
 
-            if (i < StartingIngredients.Length)
-            {
-                var definition = ingredients.Find(StartingIngredients[i]);
-                var card = CreateImage("Card " + definition.id, board, new Color(0.96f, 0.87f, 0.68f));
-                card.rectTransform.anchorMin = card.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-                card.rectTransform.sizeDelta = new Vector2(150, 160);
-                card.rectTransform.anchoredPosition = slots[i].anchoredPosition;
-                card.gameObject.AddComponent<CanvasGroup>();
-                var labelObject = new GameObject("Name", typeof(RectTransform), typeof(Text));
-                labelObject.transform.SetParent(card.transform, false);
-                var label = labelObject.GetComponent<Text>();
-                label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                label.text = definition.displayName;
-                label.fontSize = 28;
-                label.alignment = TextAnchor.MiddleCenter;
-                label.color = new Color(0.20f, 0.10f, 0.07f);
-                label.raycastTarget = false;
-                Stretch(label.rectTransform);
-                cards[i] = card.gameObject.AddComponent<PrototypeBoardCard>();
-                cards[i].Initialize(this, i, new PrototypeMixture(definition), label);
-            }
+            if (i < StartingIngredients.Length) CreateCard(i, StartingIngredients[i]);
         }
+    }
+
+    private void CreateCard(int index, string id)
+    {
+        var definition = ingredients.Find(id);
+        var image = CreateImage("Card " + definition.id, board, new Color(0.96f, 0.87f, 0.68f));
+        image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        image.rectTransform.sizeDelta = new Vector2(150, 160);
+        image.rectTransform.anchoredPosition = slots[index].anchoredPosition;
+        image.gameObject.AddComponent<CanvasGroup>();
+        var label = CreateText("Name", image.transform, 28);
+        label.text = definition.displayName;
+        label.color = new Color(0.20f, 0.10f, 0.07f);
+        cards[index] = image.gameObject.AddComponent<PrototypeBoardCard>();
+        cards[index].Initialize(this, index, new PrototypeMixture(definition), label);
+    }
+
+    private int FirstFreeSlot()
+    {
+        for (int i = 0; i < cards.Length; i++) if (cards[i] == null) return i;
+        return -1;
+    }
+
+    private void ShowSupply()
+    {
+        bool hasSpace = FirstFreeSlot() >= 0;
+        ShowOverlay(hasSpace ? "Поставка: выберите один ингредиент или откажитесь." :
+            "Поле заполнено. Освободите место или откажитесь от поставки.", "Отказаться", () =>
+        {
+            ClearSupplyControls();
+            if (shift.ResolveSupply()) { overlay.SetActive(false); RefreshDetails(); }
+        });
+        supplyControls = new GameObject("Supply choices", typeof(RectTransform));
+        supplyControls.transform.SetParent(overlay.transform, false);
+        for (int i = 0; i < 3; i++)
+        {
+            string id = SupplyOptions[shift.ServeCount - 1, i];
+            var buttonImage = CreateImage("Supply " + id, supplyControls.transform, new Color(0.55f, 0.32f, 0.16f));
+            buttonImage.rectTransform.anchorMin = buttonImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            buttonImage.rectTransform.sizeDelta = new Vector2(240, 100);
+            buttonImage.rectTransform.anchoredPosition = new Vector2((i - 1) * 260, 0);
+            var button = buttonImage.gameObject.AddComponent<Button>();
+            button.interactable = hasSpace;
+            CreateText("Label", buttonImage.transform, 28).text = ingredients.Find(id).displayName;
+            button.onClick.AddListener(() =>
+            {
+                int slot = FirstFreeSlot();
+                if (slot < 0 || shift.Phase != PrototypeShiftPhase.Supply) return;
+                CreateCard(slot, id);
+                ClearSupplyControls();
+                shift.ResolveSupply();
+                overlay.SetActive(false);
+                RefreshDetails();
+            });
+        }
+        if (!hasSpace)
+        {
+            var freeImage = CreateImage("Free space", supplyControls.transform, new Color(0.55f, 0.32f, 0.16f));
+            freeImage.rectTransform.anchorMin = freeImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            freeImage.rectTransform.sizeDelta = new Vector2(360, 70);
+            freeImage.rectTransform.anchoredPosition = new Vector2(0, -150);
+            CreateText("Label", freeImage.transform, 28).text = "Освободить место";
+            freeImage.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+            {
+                if (!shift.BeginSupplyClearing()) return;
+                ClearSupplyControls();
+                overlay.SetActive(false);
+                returnSupplyButton.gameObject.SetActive(true);
+                returnSupplyButton.interactable = false;
+                RefreshDetails();
+            });
+        }
+    }
+
+    private void ClearSupplyControls()
+    {
+        if (supplyControls != null) Destroy(supplyControls);
+        supplyControls = null;
+    }
+
+    private void ReturnToSupply()
+    {
+        if (FirstFreeSlot() < 0 || !shift.ReturnToSupply()) return;
+        returnSupplyButton.gameObject.SetActive(false);
+        ShowSupply();
     }
 
     private Text CreateText(string name, Transform parent, int size)
@@ -232,7 +313,7 @@ public class PrototypeBoard : MonoBehaviour
     {
         if (!shift.ContinueAfterServe()) return;
         if (shift.Phase == PrototypeShiftPhase.Supply)
-            ShowOverlay("Поставка пока не реализована. Продолжение смены недоступно.", "", null);
+            ShowSupply();
         else
             ShowShiftResult();
     }
@@ -291,7 +372,7 @@ public class PrototypeBoard : MonoBehaviour
 
     public void Select(PrototypeBoardCard card)
     {
-        if (shift.Phase == PrototypeShiftPhase.Playing) SetSelection(selected == card ? null : card);
+        if (shift.Phase == PrototypeShiftPhase.Playing || shift.Phase == PrototypeShiftPhase.SupplyClearing) SetSelection(selected == card ? null : card);
     }
 
     private void SetSelection(PrototypeBoardCard card)
@@ -304,7 +385,7 @@ public class PrototypeBoard : MonoBehaviour
 
     private void ConfirmDiscard()
     {
-        if (shift.Phase != PrototypeShiftPhase.Playing || selected == null) return;
+        if ((shift.Phase != PrototypeShiftPhase.Playing && shift.Phase != PrototypeShiftPhase.SupplyClearing) || selected == null) return;
         var card = selected;
         int cost = shift.Balance > 0 ? 1 : 0;
         ShowOverlay("Выбросить карточку? Стоимость: $" + cost, "Выбросить", () =>
@@ -315,6 +396,7 @@ public class PrototypeBoard : MonoBehaviour
             Destroy(card.gameObject);
             overlay.SetActive(false);
             RefreshCustomers();
+            if (shift.Phase == PrototypeShiftPhase.SupplyClearing) returnSupplyButton.interactable = FirstFreeSlot() >= 0;
         });
         var cancelImage = CreateImage("Cancel discard", overlay.transform, new Color(0.42f, 0.26f, 0.18f));
         cancelImage.rectTransform.anchorMin = cancelImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -338,7 +420,7 @@ public class PrototypeBoard : MonoBehaviour
 
     private void RefreshDetails()
     {
-        finishButton.interactable = selected != null && !selected.IsFinished && selected.Mixture.IsLiquid;
+        finishButton.interactable = shift.Phase == PrototypeShiftPhase.Playing && selected != null && !selected.IsFinished && selected.Mixture.IsLiquid;
         discardButton.interactable = selected != null;
         if (selected == null)
         {
@@ -362,11 +444,12 @@ public class PrototypeBoard : MonoBehaviour
 
     public void Drop(PrototypeBoardCard card, PointerEventData eventData)
     {
-        if (shift.Phase != PrototypeShiftPhase.Playing)
+        if (shift.Phase != PrototypeShiftPhase.Playing && shift.Phase != PrototypeShiftPhase.SupplyClearing)
         {
             card.Rect.anchoredPosition = slots[card.Slot].anchoredPosition;
             return;
         }
+        if (shift.Phase == PrototypeShiftPhase.Playing)
         for (int i = 0; i < customerTargets.Length; i++)
         {
             if (RectTransformUtility.RectangleContainsScreenPoint(customerTargets[i], eventData.position, eventData.pressEventCamera))
@@ -376,7 +459,7 @@ public class PrototypeBoard : MonoBehaviour
                 return;
             }
         }
-        if (RectTransformUtility.RectangleContainsScreenPoint(orderTarget, eventData.position, eventData.pressEventCamera))
+        if (shift.Phase == PrototypeShiftPhase.Playing && RectTransformUtility.RectangleContainsScreenPoint(orderTarget, eventData.position, eventData.pressEventCamera))
         {
             if (TryServe(card, selectedCustomer)) return;
             card.Rect.anchoredPosition = slots[card.Slot].anchoredPosition;
@@ -404,6 +487,7 @@ public class PrototypeBoard : MonoBehaviour
             if (selected == card || selected == cards[target]) SetSelection(cards[target]);
             cards[card.Slot] = null;
             Destroy(card.gameObject);
+            if (shift.Phase == PrototypeShiftPhase.SupplyClearing) returnSupplyButton.interactable = FirstFreeSlot() >= 0;
             return;
         }
 
