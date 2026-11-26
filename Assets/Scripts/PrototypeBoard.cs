@@ -17,10 +17,21 @@ public class PrototypeBoard : MonoBehaviour
     private PrototypeBoardCard selected;
     private Text details;
     private Button finishButton;
+    private PrototypeShift shift;
+    private int selectedCustomer;
+    private readonly RectTransform[] customerTargets = new RectTransform[3];
+    private readonly Text[] customerLabels = new Text[3];
+    private RectTransform orderTarget;
+    private Text orderText;
+    private Text statusText;
+    private GameObject overlay;
+    private Text overlayText;
+    private Button overlayContinue;
 
     private void Start()
     {
         ingredients = GetComponent<PrototypeIngredients>();
+        shift = new PrototypeShift();
         var canvasObject = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvas = canvasObject.GetComponent<Canvas>();
@@ -73,6 +84,8 @@ public class PrototypeBoard : MonoBehaviour
         Stretch(finishLabel.rectTransform);
         RefreshDetails();
 
+        CreateCustomers();
+
         for (int i = 0; i < slots.Length; i++)
         {
             var slot = CreateImage("Slot " + (i + 1), board, new Color(0.37f, 0.23f, 0.16f));
@@ -105,6 +118,146 @@ public class PrototypeBoard : MonoBehaviour
         }
     }
 
+    private Text CreateText(string name, Transform parent, int size)
+    {
+        var obj = new GameObject(name, typeof(RectTransform), typeof(Text));
+        obj.transform.SetParent(parent, false);
+        var text = obj.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = size;
+        text.color = new Color(0.96f, 0.87f, 0.68f);
+        text.alignment = TextAnchor.MiddleCenter;
+        text.raycastTarget = false;
+        Stretch(text.rectTransform);
+        return text;
+    }
+
+    private void CreateCustomers()
+    {
+        var panel = CreateImage("Customers", canvas.transform, new Color(0.26f, 0.13f, 0.08f));
+        var rect = panel.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(460, 600);
+        rect.anchoredPosition = new Vector2(-650, 0);
+        for (int i = 0; i < 3; i++)
+        {
+            int index = i;
+            var image = CreateImage("Customer " + (i + 1), panel.transform, new Color(0.55f, 0.32f, 0.16f));
+            var target = image.rectTransform;
+            target.anchorMin = target.anchorMax = new Vector2(0.5f, 1);
+            target.sizeDelta = new Vector2(130, 100);
+            target.anchoredPosition = new Vector2((i - 1) * 140, -65);
+            image.gameObject.AddComponent<Button>().onClick.AddListener(() => SelectCustomer(index));
+            customerTargets[i] = target;
+            customerLabels[i] = CreateText("Customer label", image.transform, 23);
+        }
+        var order = CreateImage("Order", panel.transform, new Color(0.35f, 0.2f, 0.12f));
+        orderTarget = order.rectTransform;
+        orderTarget.anchorMin = orderTarget.anchorMax = new Vector2(0.5f, 0.5f);
+        orderTarget.sizeDelta = new Vector2(410, 235);
+        orderTarget.anchoredPosition = new Vector2(0, -5);
+        orderText = CreateText("Order text", order.transform, 25);
+        var status = new GameObject("Status", typeof(RectTransform), typeof(Text));
+        status.transform.SetParent(panel.transform, false);
+        statusText = status.GetComponent<Text>();
+        statusText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        statusText.fontSize = 23;
+        statusText.alignment = TextAnchor.MiddleCenter;
+        statusText.color = new Color(0.96f, 0.87f, 0.68f);
+        statusText.rectTransform.anchorMin = statusText.rectTransform.anchorMax = new Vector2(0.5f, 0);
+        statusText.rectTransform.sizeDelta = new Vector2(440, 100);
+        statusText.rectTransform.anchoredPosition = new Vector2(0, 65);
+        RefreshCustomers();
+    }
+
+    private void SelectCustomer(int index)
+    {
+        if (shift.Phase != PrototypeShiftPhase.Playing || !shift.Customers[index].IsActive) return;
+        selectedCustomer = index;
+        RefreshCustomers();
+    }
+
+    private void RefreshCustomers()
+    {
+        string[] requests = { "Хочу Daiquiri", "Сладкое и освежающее, без алкоголя", "Удиви необычным напитком" };
+        for (int i = 0; i < 3; i++)
+        {
+            var customer = shift.Customers[i];
+            customerLabels[i].text = "Гость " + (i + 1) + "\n" + (customer.IsActive ? "Терпение " + customer.Patience : "Ушёл");
+        }
+        orderText.text = shift.Customers[selectedCustomer].IsActive ? requests[selectedCustomer] : "Посетитель ушёл";
+        statusText.text = "Баланс: $" + shift.Balance + "  Выручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation;
+    }
+
+    private void ShowOverlay(string content, string buttonLabel, UnityEngine.Events.UnityAction action)
+    {
+        if (overlay == null)
+        {
+            var blocker = CreateImage("Modal overlay", canvas.transform, new Color(0, 0, 0, 0.78f));
+            Stretch(blocker.rectTransform);
+            overlay = blocker.gameObject;
+            var panel = CreateImage("Modal panel", overlay.transform, new Color(0.26f, 0.13f, 0.08f));
+            panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            panel.rectTransform.sizeDelta = new Vector2(1050, 900);
+            overlayText = CreateText("Modal text", panel.transform, 27);
+            overlayText.alignment = TextAnchor.UpperLeft;
+            overlayText.rectTransform.offsetMin = new Vector2(35, 120);
+            overlayText.rectTransform.offsetMax = new Vector2(-35, -35);
+            var button = CreateImage("Continue", panel.transform, new Color(0.72f, 0.48f, 0.21f));
+            button.rectTransform.anchorMin = button.rectTransform.anchorMax = new Vector2(0.5f, 0);
+            button.rectTransform.sizeDelta = new Vector2(380, 70);
+            button.rectTransform.anchoredPosition = new Vector2(0, 55);
+            overlayContinue = button.gameObject.AddComponent<Button>();
+            var label = CreateText("Label", button.transform, 30);
+            label.color = new Color(0.2f, 0.1f, 0.07f);
+        }
+        overlay.SetActive(true);
+        overlay.transform.SetAsLastSibling();
+        overlayText.text = content;
+        overlayContinue.onClick.RemoveAllListeners();
+        overlayContinue.gameObject.SetActive(action != null);
+        if (action != null) overlayContinue.onClick.AddListener(action);
+        overlayContinue.GetComponentInChildren<Text>().text = buttonLabel;
+    }
+
+    private void ContinueResult()
+    {
+        if (!shift.ContinueAfterServe()) return;
+        if (shift.Phase == PrototypeShiftPhase.Supply)
+            ShowOverlay("Поставка пока не реализована. Продолжение смены недоступно.", "", null);
+        else
+            ShowShiftResult();
+    }
+
+    private void ShowShiftResult()
+    {
+        string result = shift.Outcome == PrototypeShiftOutcome.Victory ? "Победа" : "Поражение";
+        ShowOverlay(result + "\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation, "", null);
+    }
+
+    private bool TryServe(PrototypeBoardCard card, int index)
+    {
+        if (!card.IsFinished) return false;
+        int before = shift.Reputation;
+        if (!shift.TryServe(index, card.Mixture, out var result)) return false;
+        cards[card.Slot] = null;
+        if (selected == card) SetSelection(null);
+        Destroy(card.gameObject);
+        RefreshCustomers();
+        string message = "Результат подачи\n";
+        foreach (var condition in result.Conditions)
+            message += (condition.Met ? "✓ " : "✗ ") + condition.Description + " (" + condition.Weight + "%)\n";
+        message += "Соответствие: " + result.MatchPercent + "%\nОплата: $" + result.BasePayment +
+            "\nЧаевые: $" + result.Tips + "\nБонус за разнообразие: $" + result.VarietyBonus +
+            "\nБонус за авторский напиток: $" + result.CreativeBonus + "\nИтого: $" + result.TotalPayment +
+            "\nИзменение репутации: " + (shift.Reputation - before);
+        if (shift.Phase == PrototypeShiftPhase.Finished)
+            ShowOverlay(message + "\nПоражение: репутация закончилась.", "", null);
+        else
+            ShowOverlay(message, "Продолжить", ContinueResult);
+        return true;
+    }
+
     private static Image CreateImage(string name, Transform parent, Color color)
     {
         var child = new GameObject(name, typeof(RectTransform), typeof(Image));
@@ -130,7 +283,7 @@ public class PrototypeBoard : MonoBehaviour
 
     public void Select(PrototypeBoardCard card)
     {
-        SetSelection(selected == card ? null : card);
+        if (shift.Phase == PrototypeShiftPhase.Playing) SetSelection(selected == card ? null : card);
     }
 
     private void SetSelection(PrototypeBoardCard card)
@@ -143,7 +296,7 @@ public class PrototypeBoard : MonoBehaviour
 
     private void FinishSelected()
     {
-        if (selected == null || selected.IsFinished || !selected.Mixture.IsLiquid) return;
+        if (shift.Phase != PrototypeShiftPhase.Playing || selected == null || selected.IsFinished || !selected.Mixture.IsLiquid) return;
         selected.Finish();
         RefreshDetails();
     }
@@ -173,6 +326,26 @@ public class PrototypeBoard : MonoBehaviour
 
     public void Drop(PrototypeBoardCard card, PointerEventData eventData)
     {
+        if (shift.Phase != PrototypeShiftPhase.Playing)
+        {
+            card.Rect.anchoredPosition = slots[card.Slot].anchoredPosition;
+            return;
+        }
+        for (int i = 0; i < customerTargets.Length; i++)
+        {
+            if (RectTransformUtility.RectangleContainsScreenPoint(customerTargets[i], eventData.position, eventData.pressEventCamera))
+            {
+                if (TryServe(card, i)) return;
+                card.Rect.anchoredPosition = slots[card.Slot].anchoredPosition;
+                return;
+            }
+        }
+        if (RectTransformUtility.RectangleContainsScreenPoint(orderTarget, eventData.position, eventData.pressEventCamera))
+        {
+            if (TryServe(card, selectedCustomer)) return;
+            card.Rect.anchoredPosition = slots[card.Slot].anchoredPosition;
+            return;
+        }
         int target = -1;
         for (int i = 0; i < slots.Length; i++)
         {
