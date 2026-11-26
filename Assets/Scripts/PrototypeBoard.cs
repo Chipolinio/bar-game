@@ -61,7 +61,7 @@ public class PrototypeBoard : MonoBehaviour
                 label.raycastTarget = false;
                 Stretch(label.rectTransform);
                 cards[i] = card.gameObject.AddComponent<PrototypeBoardCard>();
-                cards[i].Initialize(this, i);
+                cards[i].Initialize(this, i, new PrototypeMixture(definition), label);
             }
         }
     }
@@ -102,6 +102,14 @@ public class PrototypeBoard : MonoBehaviour
             }
         }
 
+        if (target >= 0 && target != card.Slot && cards[target] != null)
+        {
+            cards[target].SetMixture(PrototypeMixture.Combine(cards[target].Mixture, card.Mixture));
+            cards[card.Slot] = null;
+            Destroy(card.gameObject);
+            return;
+        }
+
         if (target >= 0 && cards[target] == null)
         {
             cards[card.Slot] = null;
@@ -117,18 +125,33 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
 {
     private PrototypeBoard board;
     private CanvasGroup group;
+    private Text label;
     public int Slot { get; private set; }
     public RectTransform Rect { get; private set; }
+    public PrototypeMixture Mixture { get; private set; }
 
-    public void Initialize(PrototypeBoard owner, int slot)
+    public void Initialize(PrototypeBoard owner, int slot, PrototypeMixture mixture, Text cardLabel)
     {
         board = owner;
         Slot = slot;
+        Mixture = mixture;
+        label = cardLabel;
         Rect = GetComponent<RectTransform>();
         group = GetComponent<CanvasGroup>();
     }
 
     public void SetSlot(int slot) { Slot = slot; }
+
+    public void SetMixture(PrototypeMixture mixture)
+    {
+        Mixture = mixture;
+        switch (mixture.RecipeId)
+        {
+            case "lime_syrup": label.text = "Лаймовый сироп"; break;
+            case "berry_syrup": label.text = "Ягодный сироп"; break;
+            default: label.text = "Смесь"; break;
+        }
+    }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
