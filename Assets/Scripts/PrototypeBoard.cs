@@ -18,6 +18,7 @@ public class PrototypeBoard : MonoBehaviour
     private Text details;
     private Button finishButton;
     private Button discardButton;
+    private Button refuseButton;
     private PrototypeShift shift;
     private int selectedCustomer;
     private readonly RectTransform[] customerTargets = new RectTransform[3];
@@ -255,7 +256,14 @@ public class PrototypeBoard : MonoBehaviour
         statusText.color = new Color(0.96f, 0.87f, 0.68f);
         statusText.rectTransform.anchorMin = statusText.rectTransform.anchorMax = new Vector2(0.5f, 0);
         statusText.rectTransform.sizeDelta = new Vector2(440, 100);
-        statusText.rectTransform.anchoredPosition = new Vector2(0, 65);
+        statusText.rectTransform.anchoredPosition = new Vector2(0, 135);
+        var refuse = CreateImage("Refuse order", panel.transform, new Color(0.58f, 0.25f, 0.18f));
+        refuse.rectTransform.anchorMin = refuse.rectTransform.anchorMax = new Vector2(0.5f, 0);
+        refuse.rectTransform.sizeDelta = new Vector2(360, 65);
+        refuse.rectTransform.anchoredPosition = new Vector2(0, 45);
+        refuseButton = refuse.gameObject.AddComponent<Button>();
+        refuseButton.onClick.AddListener(ConfirmRefusal);
+        CreateText("Label", refuse.transform, 27).text = "Отказаться от заказа";
         RefreshCustomers();
     }
 
@@ -275,6 +283,7 @@ public class PrototypeBoard : MonoBehaviour
             customerLabels[i].text = "Гость " + (i + 1) + "\n" + (customer.IsActive ? "Терпение " + customer.Patience : "Ушёл");
         }
         orderText.text = shift.Customers[selectedCustomer].IsActive ? requests[selectedCustomer] : "Посетитель ушёл";
+        refuseButton.interactable = shift.Phase == PrototypeShiftPhase.Playing && shift.Customers[selectedCustomer].IsActive;
         statusText.text = "Баланс: $" + shift.Balance + "  Выручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation;
     }
 
@@ -321,7 +330,51 @@ public class PrototypeBoard : MonoBehaviour
     private void ShowShiftResult()
     {
         string result = shift.Outcome == PrototypeShiftOutcome.Victory ? "Победа" : "Поражение";
-        ShowOverlay(result + "\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation, "", null);
+        string reason = shift.Outcome == PrototypeShiftOutcome.Victory ? "Цель по выручке достигнута" :
+            shift.Reputation == 0 ? "Репутация закончилась" : "Недостаточная выручка";
+        ShowOverlay(result + "\n" + reason + "\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation,
+            "Играть снова", RestartShift);
+    }
+
+    private void RestartShift()
+    {
+        Destroy(canvas.gameObject);
+        for (int i = 0; i < cards.Length; i++) cards[i] = null;
+        selected = null;
+        selectedCustomer = 0;
+        overlay = null;
+        supplyControls = null;
+        Start();
+    }
+
+    private void ConfirmRefusal()
+    {
+        if (shift.Phase != PrototypeShiftPhase.Playing || !shift.Customers[selectedCustomer].IsActive) return;
+        int customerIndex = selectedCustomer;
+        ShowOverlay("Отказаться от заказа? Репутация −1, ход завершится.", "Отказаться", () =>
+        {
+            if (!shift.TryRefuse(customerIndex)) return;
+            RefreshCustomers();
+            if (shift.Phase == PrototypeShiftPhase.Finished) ShowShiftResult();
+            else
+            {
+                overlay.SetActive(false);
+                for (int i = 0; i < shift.Customers.Count; i++)
+                    if (shift.Customers[i].IsActive) { selectedCustomer = i; break; }
+                RefreshCustomers();
+            }
+        });
+        var cancelImage = CreateImage("Cancel refusal", overlay.transform, new Color(0.42f, 0.26f, 0.18f));
+        cancelImage.rectTransform.anchorMin = cancelImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        cancelImage.rectTransform.sizeDelta = new Vector2(200, 70);
+        cancelImage.rectTransform.anchoredPosition = new Vector2(350, -395);
+        cancelImage.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+        {
+            Destroy(cancelImage.gameObject);
+            overlay.SetActive(false);
+        });
+        CreateText("Label", cancelImage.transform, 28).text = "Отмена";
+        overlayContinue.onClick.AddListener(() => Destroy(cancelImage.gameObject));
     }
 
     private bool TryServe(PrototypeBoardCard card, int index)
@@ -341,7 +394,7 @@ public class PrototypeBoard : MonoBehaviour
             "\nБонус за авторский напиток: $" + result.CreativeBonus + "\nИтого: $" + result.TotalPayment +
             "\nИзменение репутации: " + (shift.Reputation - before);
         if (shift.Phase == PrototypeShiftPhase.Finished)
-            ShowOverlay(message + "\nПоражение: репутация закончилась.", "", null);
+            ShowOverlay(message + "\nПоражение: репутация закончилась.\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation, "Играть снова", RestartShift);
         else
             ShowOverlay(message, "Продолжить", ContinueResult);
         return true;
