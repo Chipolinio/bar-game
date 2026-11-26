@@ -13,10 +13,14 @@ public class PrototypeBoard : MonoBehaviour
     private readonly PrototypeBoardCard[] cards = new PrototypeBoardCard[12];
     private RectTransform board;
     private Canvas canvas;
+    private PrototypeIngredients ingredients;
+    private PrototypeBoardCard selected;
+    private Text details;
+    private Button finishButton;
 
     private void Start()
     {
-        var ingredients = GetComponent<PrototypeIngredients>();
+        ingredients = GetComponent<PrototypeIngredients>();
         var canvasObject = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvas = canvasObject.GetComponent<Canvas>();
@@ -33,6 +37,41 @@ public class PrototypeBoard : MonoBehaviour
         board.anchorMin = board.anchorMax = new Vector2(0.5f, 0.5f);
         board.sizeDelta = new Vector2(780, 600);
         board.anchoredPosition = Vector2.zero;
+
+        var panel = CreateImage("Card details", canvas.transform, new Color(0.26f, 0.13f, 0.08f));
+        panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.rectTransform.sizeDelta = new Vector2(460, 600);
+        panel.rectTransform.anchoredPosition = new Vector2(650, 0);
+        var detailsObject = new GameObject("Details", typeof(RectTransform), typeof(Text));
+        detailsObject.transform.SetParent(panel.transform, false);
+        details = detailsObject.GetComponent<Text>();
+        details.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        details.fontSize = 29;
+        details.color = new Color(0.96f, 0.87f, 0.68f);
+        details.alignment = TextAnchor.UpperLeft;
+        details.raycastTarget = false;
+        details.rectTransform.anchorMin = new Vector2(0, 0);
+        details.rectTransform.anchorMax = new Vector2(1, 1);
+        details.rectTransform.offsetMin = new Vector2(24, 120);
+        details.rectTransform.offsetMax = new Vector2(-24, -24);
+
+        var finishImage = CreateImage("Finish", panel.transform, new Color(0.72f, 0.48f, 0.21f));
+        finishImage.rectTransform.anchorMin = finishImage.rectTransform.anchorMax = new Vector2(0.5f, 0);
+        finishImage.rectTransform.sizeDelta = new Vector2(380, 70);
+        finishImage.rectTransform.anchoredPosition = new Vector2(0, 55);
+        finishButton = finishImage.gameObject.AddComponent<Button>();
+        finishButton.onClick.AddListener(FinishSelected);
+        var finishLabelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        finishLabelObject.transform.SetParent(finishImage.transform, false);
+        var finishLabel = finishLabelObject.GetComponent<Text>();
+        finishLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        finishLabel.text = "Закончить";
+        finishLabel.fontSize = 30;
+        finishLabel.alignment = TextAnchor.MiddleCenter;
+        finishLabel.color = new Color(0.20f, 0.10f, 0.07f);
+        finishLabel.raycastTarget = false;
+        Stretch(finishLabel.rectTransform);
+        RefreshDetails();
 
         for (int i = 0; i < slots.Length; i++)
         {
@@ -89,6 +128,49 @@ public class PrototypeBoard : MonoBehaviour
             card.Rect.anchoredPosition = position;
     }
 
+    public void Select(PrototypeBoardCard card)
+    {
+        SetSelection(selected == card ? null : card);
+    }
+
+    private void SetSelection(PrototypeBoardCard card)
+    {
+        if (selected != null) selected.SetSelected(false);
+        selected = card;
+        if (selected != null) selected.SetSelected(true);
+        RefreshDetails();
+    }
+
+    private void FinishSelected()
+    {
+        if (selected == null || selected.IsFinished || !selected.Mixture.IsLiquid) return;
+        selected.Finish();
+        RefreshDetails();
+    }
+
+    private void RefreshDetails()
+    {
+        finishButton.interactable = selected != null && !selected.IsFinished && selected.Mixture.IsLiquid;
+        if (selected == null)
+        {
+            details.text = "Выберите карточку";
+            return;
+        }
+
+        var mixture = selected.Mixture;
+        string composition = "";
+        foreach (string id in new[] { "rum", "lime", "sugar", "mint", "soda", "strawberry" })
+        {
+            int count = mixture.Count(id);
+            if (count > 0) composition += ingredients.Find(id).displayName + " ×" + count + "\n";
+        }
+        string state = selected.IsFinished ? "Готовый напиток" :
+            mixture.IsLiquid ? "Можно закончить" : "Нужен жидкий ингредиент";
+        details.text = selected.DisplayName + "\n" + state + "\n\n" + composition +
+            "\nСладость: " + mixture.Sweetness + "\nКислотность: " + mixture.Acidity +
+            "\nКрепость: " + mixture.Strength + "\nСвежесть: " + mixture.Freshness;
+    }
+
     public void Drop(PrototypeBoardCard card, PointerEventData eventData)
     {
         int target = -1;
@@ -104,7 +186,13 @@ public class PrototypeBoard : MonoBehaviour
 
         if (target >= 0 && target != card.Slot && cards[target] != null)
         {
+            if (card.IsFinished || cards[target].IsFinished)
+            {
+                card.Rect.anchoredPosition = slots[card.Slot].anchoredPosition;
+                return;
+            }
             cards[target].SetMixture(PrototypeMixture.Combine(cards[target].Mixture, card.Mixture));
+            if (selected == card || selected == cards[target]) SetSelection(cards[target]);
             cards[card.Slot] = null;
             Destroy(card.gameObject);
             return;
@@ -121,7 +209,7 @@ public class PrototypeBoard : MonoBehaviour
     }
 }
 
-public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     private PrototypeBoard board;
     private CanvasGroup group;
@@ -129,6 +217,8 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
     public int Slot { get; private set; }
     public RectTransform Rect { get; private set; }
     public PrototypeMixture Mixture { get; private set; }
+    public bool IsFinished { get; private set; }
+    public string DisplayName => label.text;
 
     public void Initialize(PrototypeBoard owner, int slot, PrototypeMixture mixture, Text cardLabel)
     {
@@ -141,6 +231,25 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
     }
 
     public void SetSlot(int slot) { Slot = slot; }
+
+    public void SetSelected(bool selected)
+    {
+        GetComponent<Image>().color = selected ? new Color(0.98f, 0.72f, 0.32f) : new Color(0.96f, 0.87f, 0.68f);
+    }
+
+    public void Finish()
+    {
+        IsFinished = true;
+        switch (Mixture.RecipeId)
+        {
+            case "daiquiri": label.text = "Daiquiri"; break;
+            case "mojito": label.text = "Mojito"; break;
+            case "berry_fizz": label.text = "Berry Fizz"; break;
+            default: label.text = "Авторский напиток"; break;
+        }
+    }
+
+    public void OnPointerClick(PointerEventData eventData) { board.Select(this); }
 
     public void SetMixture(PrototypeMixture mixture)
     {
