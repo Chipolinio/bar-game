@@ -17,6 +17,7 @@ public class PrototypeBoard : MonoBehaviour
     private PrototypeBoardCard selected;
     private Text details;
     private Button finishButton;
+    private Button discardButton;
     private PrototypeShift shift;
     private int selectedCustomer;
     private readonly RectTransform[] customerTargets = new RectTransform[3];
@@ -63,13 +64,13 @@ public class PrototypeBoard : MonoBehaviour
         details.raycastTarget = false;
         details.rectTransform.anchorMin = new Vector2(0, 0);
         details.rectTransform.anchorMax = new Vector2(1, 1);
-        details.rectTransform.offsetMin = new Vector2(24, 120);
+        details.rectTransform.offsetMin = new Vector2(24, 200);
         details.rectTransform.offsetMax = new Vector2(-24, -24);
 
         var finishImage = CreateImage("Finish", panel.transform, new Color(0.72f, 0.48f, 0.21f));
         finishImage.rectTransform.anchorMin = finishImage.rectTransform.anchorMax = new Vector2(0.5f, 0);
         finishImage.rectTransform.sizeDelta = new Vector2(380, 70);
-        finishImage.rectTransform.anchoredPosition = new Vector2(0, 55);
+        finishImage.rectTransform.anchoredPosition = new Vector2(0, 140);
         finishButton = finishImage.gameObject.AddComponent<Button>();
         finishButton.onClick.AddListener(FinishSelected);
         var finishLabelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
@@ -82,6 +83,13 @@ public class PrototypeBoard : MonoBehaviour
         finishLabel.color = new Color(0.20f, 0.10f, 0.07f);
         finishLabel.raycastTarget = false;
         Stretch(finishLabel.rectTransform);
+        var discardImage = CreateImage("Discard", panel.transform, new Color(0.58f, 0.25f, 0.18f));
+        discardImage.rectTransform.anchorMin = discardImage.rectTransform.anchorMax = new Vector2(0.5f, 0);
+        discardImage.rectTransform.sizeDelta = new Vector2(380, 70);
+        discardImage.rectTransform.anchoredPosition = new Vector2(0, 55);
+        discardButton = discardImage.gameObject.AddComponent<Button>();
+        discardButton.onClick.AddListener(ConfirmDiscard);
+        CreateText("Label", discardImage.transform, 30).text = "Выбросить";
         RefreshDetails();
 
         CreateCustomers();
@@ -294,6 +302,33 @@ public class PrototypeBoard : MonoBehaviour
         RefreshDetails();
     }
 
+    private void ConfirmDiscard()
+    {
+        if (shift.Phase != PrototypeShiftPhase.Playing || selected == null) return;
+        var card = selected;
+        int cost = shift.Balance > 0 ? 1 : 0;
+        ShowOverlay("Выбросить карточку? Стоимость: $" + cost, "Выбросить", () =>
+        {
+            if (card == null || !shift.TryDiscard()) return;
+            cards[card.Slot] = null;
+            SetSelection(null);
+            Destroy(card.gameObject);
+            overlay.SetActive(false);
+            RefreshCustomers();
+        });
+        var cancelImage = CreateImage("Cancel discard", overlay.transform, new Color(0.42f, 0.26f, 0.18f));
+        cancelImage.rectTransform.anchorMin = cancelImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        cancelImage.rectTransform.sizeDelta = new Vector2(200, 70);
+        cancelImage.rectTransform.anchoredPosition = new Vector2(350, -395);
+        cancelImage.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+        {
+            Destroy(cancelImage.gameObject);
+            overlay.SetActive(false);
+        });
+        CreateText("Label", cancelImage.transform, 28).text = "Отмена";
+        overlayContinue.onClick.AddListener(() => Destroy(cancelImage.gameObject));
+    }
+
     private void FinishSelected()
     {
         if (shift.Phase != PrototypeShiftPhase.Playing || selected == null || selected.IsFinished || !selected.Mixture.IsLiquid) return;
@@ -304,6 +339,7 @@ public class PrototypeBoard : MonoBehaviour
     private void RefreshDetails()
     {
         finishButton.interactable = selected != null && !selected.IsFinished && selected.Mixture.IsLiquid;
+        discardButton.interactable = selected != null;
         if (selected == null)
         {
             details.text = "Выберите карточку";

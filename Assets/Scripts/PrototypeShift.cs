@@ -109,6 +109,13 @@ public sealed class PrototypeShift
         return true;
     }
 
+    public bool TryDiscard()
+    {
+        if (Phase != PrototypeShiftPhase.Playing) return false;
+        if (Balance > 0) Balance--;
+        return true;
+    }
+
     public bool ContinueAfterServe()
     {
         if (Phase != PrototypeShiftPhase.ServeResult)
