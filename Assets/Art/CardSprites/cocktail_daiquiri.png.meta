@@ -1,0 +1,546 @@
+fileFormatVersion: 2
+guid: 91fc4c574e5e54877a71df4b1fec93b7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6708791689842902351
+    second: cocktail_daiquiri_0
+  - first:
+      213: -4659009888325159115
+    second: cocktail_daiquiri_1
+  - first:
+      213: 3610920910273147597
+    second: cocktail_daiquiri_2
+  - first:
+      213: 5792543627971539309
+    second: cocktail_daiquiri_3
+  - first:
+      213: 7576890824962383321
+    second: cocktail_daiquiri_4
+  - first:
+      213: -7835607416689215407
+    second: cocktail_daiquiri_5
+  - first:
+      213: -8103447143873905431
+    second: cocktail_daiquiri_6
+  - first:
+      213: -7354890785631984688
+    second: cocktail_daiquiri_7
+  - first:
+      213: -8659007708048789531
+    second: cocktail_daiquiri_8
+  - first:
+      213: -5494285876510652972
+    second: cocktail_daiquiri_9
+  - first:
+      213: -5891283504014207176
+    second: cocktail_daiquiri_10
+  - first:
+      213: 9206614152462683360
+    second: cocktail_daiquiri_11
+  - first:
+      213: -7233205219075699258
+    second: cocktail_daiquiri_12
+  - first:
+      213: 593612581498091683
+    second: cocktail_daiquiri_13
+  - first:
+      213: -2677819931419808126
+    second: cocktail_daiquiri_14
+  - first:
+      213: -1409589853595435535
+    second: cocktail_daiquiri_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: cocktail_daiquiri_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 0
+        width: 1321
+        height: 994
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ba32d6b08595e2a0800000000000000
+      internalID: -6708791689842902351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_1
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 959
+        width: 105
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 537b859e03fd75fb0800000000000000
+      internalID: -4659009888325159115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_2
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 991
+        width: 23
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc27cd8bf619c1230800000000000000
+      internalID: 3610920910273147597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_3
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 927
+        width: 14
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d61323b4dbf336050800000000000000
+      internalID: 5792543627971539309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_4
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 929
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dd9ccbaf06862960800000000000000
+      internalID: 7576890824962383321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_5
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 934
+        width: 29
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 158b2d0c194524390800000000000000
+      internalID: -7835607416689215407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_6
+      rect:
+        serializedVersion: 2
+        x: 1066
+        y: 527
+        width: 457
+        height: 462
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ecfd3da1c5ca8f80800000000000000
+      internalID: -8103447143873905431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_7
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 919
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d3ac906ccd2ee990800000000000000
+      internalID: -7354890785631984688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_8
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 893
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5efe16eed5605d780800000000000000
+      internalID: -8659007708048789531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_9
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 855
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d50324fa1060c3b0800000000000000
+      internalID: -5494285876510652972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_10
+      rect:
+        serializedVersion: 2
+        x: 1144
+        y: 847
+        width: 13
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8375d10ddd4fd3ea0800000000000000
+      internalID: -5891283504014207176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_11
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 849
+        width: 15
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ec4f9dfac674cf70800000000000000
+      internalID: 9206614152462683360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_12
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 821
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cdcd792d2e7e9b90800000000000000
+      internalID: -7233205219075699258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_13
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 815
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a8756e6f7fec3800800000000000000
+      internalID: 593612581498091683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_14
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 802
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28ee247c5f876dad0800000000000000
+      internalID: -2677819931419808126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cocktail_daiquiri_15
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 543
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fdf2791f71207ce0800000000000000
+      internalID: -1409589853595435535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      cocktail_daiquiri_0: -6708791689842902351
+      cocktail_daiquiri_1: -4659009888325159115
+      cocktail_daiquiri_10: -5891283504014207176
+      cocktail_daiquiri_11: 9206614152462683360
+      cocktail_daiquiri_12: -7233205219075699258
+      cocktail_daiquiri_13: 593612581498091683
+      cocktail_daiquiri_14: -2677819931419808126
+      cocktail_daiquiri_15: -1409589853595435535
+      cocktail_daiquiri_2: 3610920910273147597
+      cocktail_daiquiri_3: 5792543627971539309
+      cocktail_daiquiri_4: 7576890824962383321
+      cocktail_daiquiri_5: -7835607416689215407
+      cocktail_daiquiri_6: -8103447143873905431
+      cocktail_daiquiri_7: -7354890785631984688
+      cocktail_daiquiri_8: -8659007708048789531
+      cocktail_daiquiri_9: -5494285876510652972
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
