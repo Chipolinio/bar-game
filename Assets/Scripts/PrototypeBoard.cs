@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 public class PrototypeBoard : MonoBehaviour
 {
+    [SerializeField] private Sprite menuBackground;
     private static readonly string[] StartingIngredients =
     {
         "rum", "lime", "sugar", "sugar", "mint", "soda", "soda", "strawberry"
@@ -32,6 +33,8 @@ public class PrototypeBoard : MonoBehaviour
     private Text overlayText;
     private Button overlayContinue;
     private GameObject menuScreen;
+    private RectTransform menuSafeArea;
+    private RectTransform menuLayout;
     private GameObject pauseScreen;
     private Button pauseButton;
     private GameObject supplyControls;
@@ -154,6 +157,13 @@ public class PrototypeBoard : MonoBehaviour
         float scale = Mathf.Min(screenArea.width / (1920f * canvas.scaleFactor),
             screenArea.height / (1080f * canvas.scaleFactor));
         layout.localScale = new Vector3(scale, scale, 1f);
+        if (menuSafeArea != null)
+        {
+            menuSafeArea.anchorMin = safeArea.anchorMin;
+            menuSafeArea.anchorMax = safeArea.anchorMax;
+            menuSafeArea.offsetMin = menuSafeArea.offsetMax = Vector2.zero;
+            menuLayout.localScale = layout.localScale;
+        }
     }
 
     private Button NavigationButton(string name, Transform parent, string text, Vector2 position,
@@ -190,14 +200,42 @@ public class PrototypeBoard : MonoBehaviour
     private void ShowMenu()
     {
         pauseButton.gameObject.SetActive(false);
-        menuScreen = NavigationScreen("Main menu", "Vinyl Bar");
-        NavigationButton("Start shift", menuScreen.transform, "Начать смену", new Vector2(0, 40), () =>
+        var screen = CreateImage("Main menu", canvas.transform, new Color(0.16f, 0.08f, 0.06f));
+        Stretch(screen.rectTransform);
+        menuScreen = screen.gameObject;
+
+        var background = CreateImage("Menu background", menuScreen.transform, Color.white);
+        background.sprite = menuBackground;
+        background.raycastTarget = false;
+        var fit = background.gameObject.AddComponent<AspectRatioFitter>();
+        fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        fit.aspectRatio = menuBackground.rect.width / menuBackground.rect.height;
+
+        menuSafeArea = new GameObject("Menu safe area", typeof(RectTransform)).GetComponent<RectTransform>();
+        menuSafeArea.SetParent(menuScreen.transform, false);
+        menuLayout = new GameObject("Menu layout", typeof(RectTransform)).GetComponent<RectTransform>();
+        menuLayout.SetParent(menuSafeArea, false);
+        menuLayout.anchorMin = menuLayout.anchorMax = new Vector2(0.5f, 0.5f);
+        menuLayout.sizeDelta = new Vector2(1920, 1080);
+        UpdateSafeArea();
+
+        var panel = CreateImage("Menu panel", menuLayout, new Color(0.12f, 0.06f, 0.04f, 0.88f));
+        panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.rectTransform.sizeDelta = new Vector2(760, 590);
+        var title = CreateText("Heading", panel.transform, 82);
+        title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        title.rectTransform.sizeDelta = new Vector2(700, 150);
+        title.rectTransform.anchoredPosition = new Vector2(0, 160);
+        title.text = "Vinyl Bar";
+        var start = NavigationButton("Start shift", panel.transform, "Начать смену", new Vector2(0, -30), () =>
         {
             Destroy(menuScreen);
             menuScreen = null;
             pauseButton.gameObject.SetActive(true);
         });
-        NavigationButton("Quit", menuScreen.transform, "Выход", new Vector2(0, -85), Application.Quit);
+        var quit = NavigationButton("Quit", panel.transform, "Выход", new Vector2(0, -155), Application.Quit);
+        start.GetComponent<RectTransform>().sizeDelta = quit.GetComponent<RectTransform>().sizeDelta = new Vector2(520, 100);
+        start.GetComponentInChildren<Text>().fontSize = quit.GetComponentInChildren<Text>().fontSize = 42;
     }
 
     private void OpenPause()
