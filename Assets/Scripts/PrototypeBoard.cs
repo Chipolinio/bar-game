@@ -13,6 +13,8 @@ public class PrototypeBoard : MonoBehaviour
     private readonly PrototypeBoardCard[] cards = new PrototypeBoardCard[12];
     private RectTransform board;
     private Canvas canvas;
+    private RectTransform safeArea;
+    private RectTransform layout;
     private PrototypeIngredients ingredients;
     private PrototypeBoardCard selected;
     private Text details;
@@ -59,12 +61,20 @@ public class PrototypeBoard : MonoBehaviour
         var background = CreateImage("Background", canvas.transform, new Color(0.16f, 0.08f, 0.06f));
         Stretch(background.rectTransform);
 
-        board = CreateImage("Board", canvas.transform, new Color(0.26f, 0.13f, 0.08f)).rectTransform;
+        safeArea = new GameObject("Safe area", typeof(RectTransform)).GetComponent<RectTransform>();
+        safeArea.SetParent(canvas.transform, false);
+        layout = new GameObject("Layout", typeof(RectTransform)).GetComponent<RectTransform>();
+        layout.SetParent(safeArea, false);
+        layout.anchorMin = layout.anchorMax = new Vector2(0.5f, 0.5f);
+        layout.sizeDelta = new Vector2(1920, 1080);
+        UpdateSafeArea();
+
+        board = CreateImage("Board", layout, new Color(0.26f, 0.13f, 0.08f)).rectTransform;
         board.anchorMin = board.anchorMax = new Vector2(0.5f, 0.5f);
         board.sizeDelta = new Vector2(780, 600);
         board.anchoredPosition = Vector2.zero;
 
-        var panel = CreateImage("Card details", canvas.transform, new Color(0.26f, 0.13f, 0.08f));
+        var panel = CreateImage("Card details", layout, new Color(0.26f, 0.13f, 0.08f));
         panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
         panel.rectTransform.sizeDelta = new Vector2(460, 600);
         panel.rectTransform.anchoredPosition = new Vector2(650, 0);
@@ -107,7 +117,7 @@ public class PrototypeBoard : MonoBehaviour
         RefreshDetails();
 
         CreateCustomers();
-        var back = CreateImage("Return to supply", canvas.transform, new Color(0.55f, 0.32f, 0.16f));
+        var back = CreateImage("Return to supply", layout, new Color(0.55f, 0.32f, 0.16f));
         back.rectTransform.anchorMin = back.rectTransform.anchorMax = new Vector2(0.5f, 0);
         back.rectTransform.sizeDelta = new Vector2(400, 75);
         back.rectTransform.anchoredPosition = new Vector2(0, 80);
@@ -130,6 +140,22 @@ public class PrototypeBoard : MonoBehaviour
         if (openMenu) ShowMenu();
     }
 
+    private void Update()
+    {
+        if (canvas != null) UpdateSafeArea();
+    }
+
+    private void UpdateSafeArea()
+    {
+        Rect screenArea = Screen.safeArea;
+        safeArea.anchorMin = new Vector2(screenArea.xMin / Screen.width, screenArea.yMin / Screen.height);
+        safeArea.anchorMax = new Vector2(screenArea.xMax / Screen.width, screenArea.yMax / Screen.height);
+        safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
+        float scale = Mathf.Min(screenArea.width / (1920f * canvas.scaleFactor),
+            screenArea.height / (1080f * canvas.scaleFactor));
+        layout.localScale = new Vector3(scale, scale, 1f);
+    }
+
     private Button NavigationButton(string name, Transform parent, string text, Vector2 position,
         UnityEngine.Events.UnityAction action)
     {
@@ -145,7 +171,7 @@ public class PrototypeBoard : MonoBehaviour
 
     private GameObject NavigationScreen(string name, string heading)
     {
-        var screen = CreateImage(name, canvas.transform, new Color(0, 0, 0, 0.9f));
+        var screen = CreateImage(name, layout, new Color(0, 0, 0, 0.9f));
         Stretch(screen.rectTransform);
         var title = CreateText("Heading", screen.transform, 48);
         title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -157,7 +183,7 @@ public class PrototypeBoard : MonoBehaviour
 
     private void CreateNavigation()
     {
-        pauseButton = NavigationButton("Pause", canvas.transform, "Пауза", new Vector2(0, 455), OpenPause);
+        pauseButton = NavigationButton("Pause", layout, "Пауза", new Vector2(0, 455), OpenPause);
         pauseButton.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 65);
     }
 
@@ -306,7 +332,7 @@ public class PrototypeBoard : MonoBehaviour
 
     private void CreateCustomers()
     {
-        var panel = CreateImage("Customers", canvas.transform, new Color(0.26f, 0.13f, 0.08f));
+        var panel = CreateImage("Customers", layout, new Color(0.26f, 0.13f, 0.08f));
         var rect = panel.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.sizeDelta = new Vector2(460, 600);
@@ -373,7 +399,7 @@ public class PrototypeBoard : MonoBehaviour
     {
         if (overlay == null)
         {
-            var blocker = CreateImage("Modal overlay", canvas.transform, new Color(0, 0, 0, 0.78f));
+            var blocker = CreateImage("Modal overlay", layout, new Color(0, 0, 0, 0.78f));
             Stretch(blocker.rectTransform);
             overlay = blocker.gameObject;
             var panel = CreateImage("Modal panel", overlay.transform, new Color(0.26f, 0.13f, 0.08f));
