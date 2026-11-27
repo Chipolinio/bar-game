@@ -197,14 +197,12 @@ public class PrototypeBoard : MonoBehaviour
         pauseButton.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 65);
     }
 
-    private void ShowMenu()
+    private GameObject CreateFullScreen(string name)
     {
-        pauseButton.gameObject.SetActive(false);
-        var screen = CreateImage("Main menu", canvas.transform, new Color(0.16f, 0.08f, 0.06f));
+        var screen = CreateImage(name, canvas.transform, new Color(0.16f, 0.08f, 0.06f));
         Stretch(screen.rectTransform);
-        menuScreen = screen.gameObject;
 
-        var background = CreateImage("Menu background", menuScreen.transform, Color.white);
+        var background = CreateImage("Menu background", screen.transform, Color.white);
         background.sprite = menuBackground;
         background.raycastTarget = false;
         var fit = background.gameObject.AddComponent<AspectRatioFitter>();
@@ -212,13 +210,19 @@ public class PrototypeBoard : MonoBehaviour
         fit.aspectRatio = menuBackground.rect.width / menuBackground.rect.height;
 
         menuSafeArea = new GameObject("Menu safe area", typeof(RectTransform)).GetComponent<RectTransform>();
-        menuSafeArea.SetParent(menuScreen.transform, false);
+        menuSafeArea.SetParent(screen.transform, false);
         menuLayout = new GameObject("Menu layout", typeof(RectTransform)).GetComponent<RectTransform>();
         menuLayout.SetParent(menuSafeArea, false);
         menuLayout.anchorMin = menuLayout.anchorMax = new Vector2(0.5f, 0.5f);
         menuLayout.sizeDelta = new Vector2(1920, 1080);
         UpdateSafeArea();
+        return screen.gameObject;
+    }
 
+    private void ShowMenu()
+    {
+        pauseButton.gameObject.SetActive(false);
+        menuScreen = CreateFullScreen("Main menu");
         var panel = CreateImage("Menu panel", menuLayout, new Color(0.12f, 0.06f, 0.04f, 0.88f));
         panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
         panel.rectTransform.sizeDelta = new Vector2(760, 590);
@@ -476,12 +480,41 @@ public class PrototypeBoard : MonoBehaviour
 
     private void ShowShiftResult()
     {
+        if (shift.Outcome == PrototypeShiftOutcome.Defeat)
+        {
+            ShowDefeat();
+            return;
+        }
         string result = shift.Outcome == PrototypeShiftOutcome.Victory ? "Победа" : "Поражение";
         string reason = shift.Outcome == PrototypeShiftOutcome.Victory ? "Цель по выручке достигнута" :
             shift.Reputation == 0 ? "Репутация закончилась" : "Недостаточная выручка";
         ShowOverlay(result + "\n" + reason + "\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation,
             "Играть снова", RestartShift);
         AddResultMenu();
+    }
+
+    private void ShowDefeat()
+    {
+        pauseButton.gameObject.SetActive(false);
+        CreateFullScreen("Defeat screen");
+        var panel = CreateImage("Defeat panel", menuLayout, new Color(0.12f, 0.06f, 0.04f, 0.9f));
+        panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.rectTransform.sizeDelta = new Vector2(900, 760);
+        var title = CreateText("Defeat heading", panel.transform, 72);
+        title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        title.rectTransform.sizeDelta = new Vector2(800, 110);
+        title.rectTransform.anchoredPosition = new Vector2(0, 265);
+        title.text = "Поражение";
+        var details = CreateText("Defeat details", panel.transform, 42);
+        details.rectTransform.anchorMin = details.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        details.rectTransform.sizeDelta = new Vector2(800, 180);
+        details.rectTransform.anchoredPosition = new Vector2(0, 90);
+        string reason = shift.Reputation == 0 ? "Репутация закончилась" : "Недостаточная выручка";
+        details.text = reason + "\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation;
+        var again = NavigationButton("Defeat restart", panel.transform, "Играть снова", new Vector2(0, -90), RestartShift);
+        var menu = NavigationButton("Defeat menu", panel.transform, "Главное меню", new Vector2(0, -215), () => ResetGame(true));
+        again.GetComponent<RectTransform>().sizeDelta = menu.GetComponent<RectTransform>().sizeDelta = new Vector2(520, 100);
+        again.GetComponentInChildren<Text>().fontSize = menu.GetComponentInChildren<Text>().fontSize = 42;
     }
 
     private void AddResultMenu()
@@ -554,8 +587,8 @@ public class PrototypeBoard : MonoBehaviour
             "\nИзменение репутации: " + (shift.Reputation - before);
         if (shift.Phase == PrototypeShiftPhase.Finished)
         {
-            ShowOverlay(message + "\nПоражение: репутация закончилась.\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation, "Играть снова", RestartShift);
-            AddResultMenu();
+            pauseButton.gameObject.SetActive(false);
+            ShowOverlay(message, "Продолжить", ShowShiftResult);
         }
         else
             ShowOverlay(message, "Продолжить", ContinueResult);
