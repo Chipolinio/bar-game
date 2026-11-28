@@ -891,6 +891,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PrototypeBoard
   menuBackground: {fileID: -6973105663982423294, guid: 2f665d1e022ce4a5db1f913c0c154f84, type: 3}
   boardBackground: {fileID: 21300000, guid: 43b7fec4e247b440381e95c8127aaacb, type: 3}
+  limeSyrupSprite: {fileID: 21300000, guid: ceff6667a282e40dc86219cd421e4c94, type: 3}
+  berrySyrupSprite: {fileID: 21300000, guid: 22f17178dcda24c74ba5fa0e99d057d3, type: 3}
+  unfinishedMixtureSprite: {fileID: 21300000, guid: 19452d584786e44038aa6c3ed41b47ed, type: 3}
+  daiquiriSprite: {fileID: 21300000, guid: 91fc4c574e5e54877a71df4b1fec93b7, type: 3}
+  mojitoSprite: {fileID: 21300000, guid: 4c2577e85aa6448bf81b7cd4d875d91d, type: 3}
+  berryFizzSprite: {fileID: 21300000, guid: 9e76591e981654d45b20f90bb15e1e84, type: 3}
+  customDrinkSprite: {fileID: 21300000, guid: 2f34e973e3cbb498db21a3a1b1d90f78, type: 3}
 --- !u!114 &622402511
 MonoBehaviour:
   m_ObjectHideFlags: 0

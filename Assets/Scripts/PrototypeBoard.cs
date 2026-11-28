@@ -6,6 +6,13 @@ public class PrototypeBoard : MonoBehaviour
 {
     [SerializeField] private Sprite menuBackground;
     [SerializeField] private Sprite boardBackground;
+    [SerializeField] private Sprite limeSyrupSprite;
+    [SerializeField] private Sprite berrySyrupSprite;
+    [SerializeField] private Sprite unfinishedMixtureSprite;
+    [SerializeField] private Sprite daiquiriSprite;
+    [SerializeField] private Sprite mojitoSprite;
+    [SerializeField] private Sprite berryFizzSprite;
+    [SerializeField] private Sprite customDrinkSprite;
     private static readonly string[] StartingIngredients =
     {
         "rum", "lime", "sugar", "sugar", "mint", "soda", "soda", "strawberry"
@@ -309,6 +316,27 @@ public class PrototypeBoard : MonoBehaviour
         label.color = new Color(0.10f, 0.04f, 0.02f);
         cards[index] = image.gameObject.AddComponent<PrototypeBoardCard>();
         cards[index].Initialize(this, index, new PrototypeMixture(definition), label, illustration);
+    }
+
+    public Sprite GetMixtureSprite(PrototypeMixture mixture, bool finished)
+    {
+        if (finished)
+        {
+            switch (mixture.RecipeId)
+            {
+                case "daiquiri": return daiquiriSprite;
+                case "mojito": return mojitoSprite;
+                case "berry_fizz": return berryFizzSprite;
+                default: return customDrinkSprite;
+            }
+        }
+
+        switch (mixture.RecipeId)
+        {
+            case "lime_syrup": return limeSyrupSprite;
+            case "berry_syrup": return berrySyrupSprite;
+            default: return unfinishedMixtureSprite;
+        }
     }
 
     private int FirstFreeSlot()
@@ -851,7 +879,6 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void Finish()
     {
-        ShowTextOnly();
         IsFinished = true;
         switch (Mixture.RecipeId)
         {
@@ -860,13 +887,13 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
             case "berry_fizz": label.text = "Berry Fizz"; break;
             default: label.text = "Свой\nнапиток"; break;
         }
+        ShowMixtureIllustration(true);
     }
 
     public void OnPointerClick(PointerEventData eventData) { board.Select(this); }
 
     public void SetMixture(PrototypeMixture mixture)
     {
-        ShowTextOnly();
         Mixture = mixture;
         switch (mixture.RecipeId)
         {
@@ -874,15 +901,18 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
             case "berry_syrup": label.text = "Ягодный сироп"; break;
             default: label.text = "Смесь"; break;
         }
+        ShowMixtureIllustration(false);
     }
 
-    private void ShowTextOnly()
+    private void ShowMixtureIllustration(bool finished)
     {
-        illustration.gameObject.SetActive(false);
+        illustration.sprite = board.GetMixtureSprite(Mixture, finished);
+        illustration.gameObject.SetActive(true);
+        illustration.rectTransform.anchorMin = new Vector2(0, 0.42f);
         label.rectTransform.anchorMin = Vector2.zero;
-        label.rectTransform.anchorMax = Vector2.one;
+        label.rectTransform.anchorMax = new Vector2(1, 0.42f);
         label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-        label.fontSize = 34;
+        label.resizeTextMinSize = 20;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
