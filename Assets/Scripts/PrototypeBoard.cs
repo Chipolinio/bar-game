@@ -87,7 +87,10 @@ public class PrototypeBoard : MonoBehaviour
         detailsObject.transform.SetParent(panel.transform, false);
         details = detailsObject.GetComponent<Text>();
         details.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        details.fontSize = 29;
+        details.fontSize = 36;
+        details.resizeTextForBestFit = true;
+        details.resizeTextMinSize = 25;
+        details.resizeTextMaxSize = 36;
         details.color = new Color(0.96f, 0.87f, 0.68f);
         details.alignment = TextAnchor.UpperLeft;
         details.raycastTarget = false;
@@ -107,7 +110,8 @@ public class PrototypeBoard : MonoBehaviour
         var finishLabel = finishLabelObject.GetComponent<Text>();
         finishLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         finishLabel.text = "Закончить";
-        finishLabel.fontSize = 30;
+        finishLabel.fontSize = 38;
+        finishLabel.fontStyle = FontStyle.Bold;
         finishLabel.alignment = TextAnchor.MiddleCenter;
         finishLabel.color = new Color(0.20f, 0.10f, 0.07f);
         finishLabel.raycastTarget = false;
@@ -242,6 +246,7 @@ public class PrototypeBoard : MonoBehaviour
         var quit = NavigationButton("Quit", panel.transform, "Выход", new Vector2(0, -155), Application.Quit);
         start.GetComponent<RectTransform>().sizeDelta = quit.GetComponent<RectTransform>().sizeDelta = new Vector2(520, 100);
         start.GetComponentInChildren<Text>().fontSize = quit.GetComponentInChildren<Text>().fontSize = 42;
+        start.GetComponentInChildren<Text>().resizeTextMaxSize = quit.GetComponentInChildren<Text>().resizeTextMaxSize = 42;
     }
 
     private void OpenPause()
@@ -287,16 +292,16 @@ public class PrototypeBoard : MonoBehaviour
         illustration.sprite = definition.sprite;
         illustration.preserveAspect = true;
         illustration.raycastTarget = false;
-        illustration.rectTransform.anchorMin = new Vector2(0, 0.25f);
+        illustration.rectTransform.anchorMin = new Vector2(0, 0.32f);
         illustration.rectTransform.anchorMax = Vector2.one;
         illustration.rectTransform.offsetMin = new Vector2(5, 0);
         illustration.rectTransform.offsetMax = new Vector2(-5, -5);
-        var label = CreateText("Name", image.transform, 24);
+        var label = CreateText("Name", image.transform, 34);
         label.rectTransform.anchorMin = Vector2.zero;
-        label.rectTransform.anchorMax = new Vector2(1, 0.25f);
+        label.rectTransform.anchorMax = new Vector2(1, 0.32f);
         label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
         label.text = definition.displayName;
-        label.color = new Color(0.20f, 0.10f, 0.07f);
+        label.color = new Color(0.10f, 0.04f, 0.02f);
         cards[index] = image.gameObject.AddComponent<PrototypeBoardCard>();
         cards[index].Initialize(this, index, new PrototypeMixture(definition), label, illustration);
     }
@@ -391,8 +396,12 @@ public class PrototypeBoard : MonoBehaviour
         obj.transform.SetParent(parent, false);
         var text = obj.GetComponent<Text>();
         text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = size;
-        text.color = new Color(0.96f, 0.87f, 0.68f);
+        text.fontSize = Mathf.Max(size, 34);
+        text.fontStyle = FontStyle.Bold;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = Mathf.Min(26, size);
+        text.resizeTextMaxSize = Mathf.Max(size, 34);
+        text.color = new Color(1f, 0.96f, 0.88f);
         text.alignment = TextAnchor.MiddleCenter;
         text.raycastTarget = false;
         Stretch(text.rectTransform);
@@ -428,7 +437,11 @@ public class PrototypeBoard : MonoBehaviour
         status.transform.SetParent(panel.transform, false);
         statusText = status.GetComponent<Text>();
         statusText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        statusText.fontSize = 23;
+        statusText.fontSize = 32;
+        statusText.fontStyle = FontStyle.Bold;
+        statusText.resizeTextForBestFit = true;
+        statusText.resizeTextMinSize = 24;
+        statusText.resizeTextMaxSize = 32;
         statusText.alignment = TextAnchor.MiddleCenter;
         statusText.color = new Color(0.96f, 0.87f, 0.68f);
         statusText.rectTransform.anchorMin = statusText.rectTransform.anchorMax = new Vector2(0.5f, 0);
@@ -546,6 +559,7 @@ public class PrototypeBoard : MonoBehaviour
         var menu = NavigationButton("Defeat menu", panel.transform, "Главное меню", new Vector2(0, -215), () => ResetGame(true));
         again.GetComponent<RectTransform>().sizeDelta = menu.GetComponent<RectTransform>().sizeDelta = new Vector2(520, 100);
         again.GetComponentInChildren<Text>().fontSize = menu.GetComponentInChildren<Text>().fontSize = 42;
+        again.GetComponentInChildren<Text>().resizeTextMaxSize = menu.GetComponentInChildren<Text>().resizeTextMaxSize = 42;
     }
 
     private void AddResultMenu()
@@ -714,11 +728,15 @@ public class PrototypeBoard : MonoBehaviour
         foreach (string id in new[] { "rum", "lime", "sugar", "mint", "soda", "strawberry" })
         {
             int count = mixture.Count(id);
-            if (count > 0) composition += ingredients.Find(id).displayName + " ×" + count + "\n";
+            if (count > 0)
+            {
+                if (composition.Length > 0) composition += ", ";
+                composition += ingredients.Find(id).displayName + " ×" + count;
+            }
         }
         string state = selected.IsFinished ? "Готовый напиток" :
             mixture.IsLiquid ? "Можно закончить" : "Нужен жидкий ингредиент";
-        details.text = selected.DisplayName + "\n" + state + "\n\n" + composition +
+        details.text = selected.DisplayName + "\n" + state + "\n" + composition +
             "\nСладость: " + mixture.Sweetness + "\nКислотность: " + mixture.Acidity +
             "\nКрепость: " + mixture.Strength + "\nСвежесть: " + mixture.Freshness;
     }
@@ -794,7 +812,7 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
     public RectTransform Rect { get; private set; }
     public PrototypeMixture Mixture { get; private set; }
     public bool IsFinished { get; private set; }
-    public string DisplayName => label.text;
+    public string DisplayName => IsFinished && Mixture.RecipeId == null ? "Авторский напиток" : label.text;
 
     public void Initialize(PrototypeBoard owner, int slot, PrototypeMixture mixture, Text cardLabel, Image cardIllustration)
     {
@@ -823,7 +841,7 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
             case "daiquiri": label.text = "Daiquiri"; break;
             case "mojito": label.text = "Mojito"; break;
             case "berry_fizz": label.text = "Berry Fizz"; break;
-            default: label.text = "Авторский напиток"; break;
+            default: label.text = "Свой\nнапиток"; break;
         }
     }
 
@@ -847,7 +865,7 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
         label.rectTransform.anchorMin = Vector2.zero;
         label.rectTransform.anchorMax = Vector2.one;
         label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-        label.fontSize = 28;
+        label.fontSize = 34;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
