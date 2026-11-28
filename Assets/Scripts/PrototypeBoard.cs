@@ -39,6 +39,8 @@ public class PrototypeBoard : MonoBehaviour
     private Button pauseButton;
     private GameObject supplyControls;
     private Button returnSupplyButton;
+    private readonly bool[] supplyTaken = new bool[3];
+    private int supplyChoicesTaken;
     private static readonly string[,] SupplyOptions =
     {
         { "lime", "mint", "rum" },
@@ -308,8 +310,10 @@ public class PrototypeBoard : MonoBehaviour
     private void ShowSupply()
     {
         bool hasSpace = FirstFreeSlot() >= 0;
-        ShowOverlay(hasSpace ? "Поставка: выберите один ингредиент или откажитесь." :
-            "Поле заполнено. Освободите место или откажитесь от поставки.", "Отказаться", () =>
+        string message = "Поставка: выбрано " + supplyChoicesTaken + " из 2.\n" +
+            (hasSpace ? "Выберите разные ингредиенты или завершите." :
+            "Поле заполнено. Освободите место или завершите.");
+        ShowOverlay(message, supplyChoicesTaken == 0 ? "Пропустить" : "Завершить", () =>
         {
             ClearSupplyControls();
             if (shift.ResolveSupply()) { overlay.SetActive(false); RefreshDetails(); }
@@ -318,23 +322,31 @@ public class PrototypeBoard : MonoBehaviour
         supplyControls.transform.SetParent(overlay.transform, false);
         for (int i = 0; i < 3; i++)
         {
+            int optionIndex = i;
             string id = SupplyOptions[shift.ServeCount - 1, i];
             var buttonImage = CreateImage("Supply " + id, supplyControls.transform, new Color(0.55f, 0.32f, 0.16f));
             buttonImage.rectTransform.anchorMin = buttonImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             buttonImage.rectTransform.sizeDelta = new Vector2(240, 100);
             buttonImage.rectTransform.anchoredPosition = new Vector2((i - 1) * 260, 0);
             var button = buttonImage.gameObject.AddComponent<Button>();
-            button.interactable = hasSpace;
-            CreateText("Label", buttonImage.transform, 28).text = ingredients.Find(id).displayName;
+            button.interactable = hasSpace && !supplyTaken[optionIndex];
+            CreateText("Label", buttonImage.transform, 28).text = ingredients.Find(id).displayName +
+                (supplyTaken[optionIndex] ? "\nВыбрано" : "");
             button.onClick.AddListener(() =>
             {
                 int slot = FirstFreeSlot();
-                if (slot < 0 || shift.Phase != PrototypeShiftPhase.Supply) return;
+                if (slot < 0 || shift.Phase != PrototypeShiftPhase.Supply || supplyTaken[optionIndex]) return;
                 CreateCard(slot, id);
+                supplyTaken[optionIndex] = true;
+                supplyChoicesTaken++;
                 ClearSupplyControls();
-                shift.ResolveSupply();
-                overlay.SetActive(false);
-                RefreshDetails();
+                if (supplyChoicesTaken == 2)
+                {
+                    shift.ResolveSupply();
+                    overlay.SetActive(false);
+                    RefreshDetails();
+                }
+                else ShowSupply();
             });
         }
         if (!hasSpace)
@@ -358,7 +370,11 @@ public class PrototypeBoard : MonoBehaviour
 
     private void ClearSupplyControls()
     {
-        if (supplyControls != null) Destroy(supplyControls);
+        if (supplyControls != null)
+        {
+            supplyControls.SetActive(false);
+            Destroy(supplyControls);
+        }
         supplyControls = null;
     }
 
@@ -484,7 +500,11 @@ public class PrototypeBoard : MonoBehaviour
     {
         if (!shift.ContinueAfterServe()) return;
         if (shift.Phase == PrototypeShiftPhase.Supply)
+        {
+            System.Array.Clear(supplyTaken, 0, supplyTaken.Length);
+            supplyChoicesTaken = 0;
             ShowSupply();
+        }
         else
             ShowShiftResult();
     }
@@ -545,6 +565,8 @@ public class PrototypeBoard : MonoBehaviour
         selectedCustomer = 0;
         overlay = null;
         supplyControls = null;
+        System.Array.Clear(supplyTaken, 0, supplyTaken.Length);
+        supplyChoicesTaken = 0;
         menuScreen = null;
         pauseScreen = null;
         Build(openMenu);
