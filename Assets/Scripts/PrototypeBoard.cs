@@ -281,11 +281,22 @@ public class PrototypeBoard : MonoBehaviour
         image.rectTransform.sizeDelta = new Vector2(150, 160);
         image.rectTransform.anchoredPosition = slots[index].anchoredPosition;
         image.gameObject.AddComponent<CanvasGroup>();
-        var label = CreateText("Name", image.transform, 28);
+        var illustration = CreateImage("Illustration", image.transform, Color.white);
+        illustration.sprite = definition.sprite;
+        illustration.preserveAspect = true;
+        illustration.raycastTarget = false;
+        illustration.rectTransform.anchorMin = new Vector2(0, 0.25f);
+        illustration.rectTransform.anchorMax = Vector2.one;
+        illustration.rectTransform.offsetMin = new Vector2(5, 0);
+        illustration.rectTransform.offsetMax = new Vector2(-5, -5);
+        var label = CreateText("Name", image.transform, 24);
+        label.rectTransform.anchorMin = Vector2.zero;
+        label.rectTransform.anchorMax = new Vector2(1, 0.25f);
+        label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
         label.text = definition.displayName;
         label.color = new Color(0.20f, 0.10f, 0.07f);
         cards[index] = image.gameObject.AddComponent<PrototypeBoardCard>();
-        cards[index].Initialize(this, index, new PrototypeMixture(definition), label);
+        cards[index].Initialize(this, index, new PrototypeMixture(definition), label, illustration);
     }
 
     private int FirstFreeSlot()
@@ -756,18 +767,20 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
     private CanvasGroup group;
     private Canvas dragCanvas;
     private Text label;
+    private Image illustration;
     public int Slot { get; private set; }
     public RectTransform Rect { get; private set; }
     public PrototypeMixture Mixture { get; private set; }
     public bool IsFinished { get; private set; }
     public string DisplayName => label.text;
 
-    public void Initialize(PrototypeBoard owner, int slot, PrototypeMixture mixture, Text cardLabel)
+    public void Initialize(PrototypeBoard owner, int slot, PrototypeMixture mixture, Text cardLabel, Image cardIllustration)
     {
         board = owner;
         Slot = slot;
         Mixture = mixture;
         label = cardLabel;
+        illustration = cardIllustration;
         Rect = GetComponent<RectTransform>();
         group = GetComponent<CanvasGroup>();
     }
@@ -781,6 +794,7 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void Finish()
     {
+        ShowTextOnly();
         IsFinished = true;
         switch (Mixture.RecipeId)
         {
@@ -795,6 +809,7 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public void SetMixture(PrototypeMixture mixture)
     {
+        ShowTextOnly();
         Mixture = mixture;
         switch (mixture.RecipeId)
         {
@@ -802,6 +817,15 @@ public class PrototypeBoardCard : MonoBehaviour, IBeginDragHandler, IDragHandler
             case "berry_syrup": label.text = "Ягодный сироп"; break;
             default: label.text = "Смесь"; break;
         }
+    }
+
+    private void ShowTextOnly()
+    {
+        illustration.gameObject.SetActive(false);
+        label.rectTransform.anchorMin = Vector2.zero;
+        label.rectTransform.anchorMax = Vector2.one;
+        label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+        label.fontSize = 28;
     }
 
     public void OnBeginDrag(PointerEventData eventData)

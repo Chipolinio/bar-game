@@ -910,7 +910,7 @@ MonoBehaviour:
     acidity: 0
     strength: 3
     freshness: 0
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: c106ee3b0b9e6458cb08720103adcc6c, type: 3}
   - id: lime
     displayName: "\u041B\u0430\u0439\u043C"
     isLiquid: 0
@@ -918,7 +918,7 @@ MonoBehaviour:
     acidity: 2
     strength: 0
     freshness: 1
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 713672a3d2d124d9584f3cff05e7b139, type: 3}
   - id: sugar
     displayName: "\u0421\u0430\u0445\u0430\u0440"
     isLiquid: 0
@@ -926,7 +926,7 @@ MonoBehaviour:
     acidity: 0
     strength: 0
     freshness: 0
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: 0e22582eee79c4f4ea5cbfbbed38b77b, type: 3}
   - id: mint
     displayName: "\u041C\u044F\u0442\u0430"
     isLiquid: 0
@@ -934,7 +934,7 @@ MonoBehaviour:
     acidity: 0
     strength: 0
     freshness: 2
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: ce703a504993e47c18a41742dbbac3bd, type: 3}
   - id: soda
     displayName: "\u0421\u043E\u0434\u043E\u0432\u0430\u044F"
     isLiquid: 1
@@ -942,7 +942,7 @@ MonoBehaviour:
     acidity: 0
     strength: 0
     freshness: 1
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: f60701e479fff4e2d852f47221138de1, type: 3}
   - id: strawberry
     displayName: "\u041A\u043B\u0443\u0431\u043D\u0438\u043A\u0430"
     isLiquid: 0
@@ -950,7 +950,7 @@ MonoBehaviour:
     acidity: 1
     strength: 0
     freshness: 0
-    sprite: {fileID: 0}
+    sprite: {fileID: 21300000, guid: be31d237d41cc45d18b951633c45fb09, type: 3}
 --- !u!4 &622402512
 Transform:
   m_ObjectHideFlags: 0
