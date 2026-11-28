@@ -890,6 +890,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrototypeBoard
   menuBackground: {fileID: -6973105663982423294, guid: 2f665d1e022ce4a5db1f913c0c154f84, type: 3}
+  boardBackground: {fileID: 21300000, guid: 43b7fec4e247b440381e95c8127aaacb, type: 3}
 --- !u!114 &622402511
 MonoBehaviour:
   m_ObjectHideFlags: 0

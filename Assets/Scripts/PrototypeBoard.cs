@@ -5,6 +5,7 @@ using UnityEngine.UI;
 public class PrototypeBoard : MonoBehaviour
 {
     [SerializeField] private Sprite menuBackground;
+    [SerializeField] private Sprite boardBackground;
     private static readonly string[] StartingIngredients =
     {
         "rum", "lime", "sugar", "sugar", "mint", "soda", "soda", "strawberry"
@@ -63,8 +64,12 @@ public class PrototypeBoard : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 1f;
 
-        var background = CreateImage("Background", canvas.transform, new Color(0.16f, 0.08f, 0.06f));
-        Stretch(background.rectTransform);
+        var background = CreateImage("Background", canvas.transform, Color.white);
+        background.sprite = boardBackground;
+        background.raycastTarget = false;
+        var backgroundFit = background.gameObject.AddComponent<AspectRatioFitter>();
+        backgroundFit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+        backgroundFit.aspectRatio = boardBackground.rect.width / boardBackground.rect.height;
 
         safeArea = new GameObject("Safe area", typeof(RectTransform)).GetComponent<RectTransform>();
         safeArea.SetParent(canvas.transform, false);
