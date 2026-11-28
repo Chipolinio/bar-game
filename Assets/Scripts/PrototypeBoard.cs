@@ -534,12 +534,7 @@ public class PrototypeBoard : MonoBehaviour
             ShowDefeat();
             return;
         }
-        string result = shift.Outcome == PrototypeShiftOutcome.Victory ? "Победа" : "Поражение";
-        string reason = shift.Outcome == PrototypeShiftOutcome.Victory ? "Цель по выручке достигнута" :
-            shift.Reputation == 0 ? "Репутация закончилась" : "Недостаточная выручка";
-        ShowOverlay(result + "\n" + reason + "\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation,
-            "Играть снова", RestartShift);
-        AddResultMenu();
+        ShowVictory();
     }
 
     private void ShowDefeat()
@@ -567,11 +562,28 @@ public class PrototypeBoard : MonoBehaviour
         again.GetComponentInChildren<Text>().resizeTextMaxSize = menu.GetComponentInChildren<Text>().resizeTextMaxSize = 42;
     }
 
-    private void AddResultMenu()
+    private void ShowVictory()
     {
         pauseButton.gameObject.SetActive(false);
-        NavigationButton("Result menu", overlay.transform, "Главное меню", new Vector2(350, -395), () => ResetGame(true))
-            .GetComponent<RectTransform>().sizeDelta = new Vector2(240, 70);
+        CreateFullScreen("Victory screen");
+        var panel = CreateImage("Victory panel", menuLayout, new Color(0.12f, 0.06f, 0.04f, 0.9f));
+        panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.rectTransform.sizeDelta = new Vector2(900, 760);
+        var title = CreateText("Victory heading", panel.transform, 72);
+        title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        title.rectTransform.sizeDelta = new Vector2(800, 110);
+        title.rectTransform.anchoredPosition = new Vector2(0, 265);
+        title.text = "Победа";
+        var details = CreateText("Victory details", panel.transform, 42);
+        details.rectTransform.anchorMin = details.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        details.rectTransform.sizeDelta = new Vector2(800, 180);
+        details.rectTransform.anchoredPosition = new Vector2(0, 90);
+        details.text = "Цель по выручке достигнута\nВыручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation;
+        var again = NavigationButton("Victory restart", panel.transform, "Играть снова", new Vector2(0, -90), RestartShift);
+        var menu = NavigationButton("Victory menu", panel.transform, "Главное меню", new Vector2(0, -215), () => ResetGame(true));
+        again.GetComponent<RectTransform>().sizeDelta = menu.GetComponent<RectTransform>().sizeDelta = new Vector2(520, 100);
+        again.GetComponentInChildren<Text>().fontSize = menu.GetComponentInChildren<Text>().fontSize = 42;
+        again.GetComponentInChildren<Text>().resizeTextMaxSize = menu.GetComponentInChildren<Text>().resizeTextMaxSize = 42;
     }
 
     private void RestartShift() { ResetGame(false); }
