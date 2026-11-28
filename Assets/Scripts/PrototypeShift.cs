@@ -41,6 +41,7 @@ public sealed class PrototypeShift
     public PrototypeShiftOutcome Outcome { get; private set; }
     public int Balance { get; private set; }
     public int Revenue { get; private set; }
+    public int TargetRevenue => targetRevenue;
     public int Reputation { get; private set; }
     public int ServeCount { get; private set; }
 

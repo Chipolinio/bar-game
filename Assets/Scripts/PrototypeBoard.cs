@@ -463,9 +463,10 @@ public class PrototypeBoard : MonoBehaviour
         var order = CreateImage("Order", panel.transform, new Color(0.35f, 0.2f, 0.12f));
         orderTarget = order.rectTransform;
         orderTarget.anchorMin = orderTarget.anchorMax = new Vector2(0.5f, 0.5f);
-        orderTarget.sizeDelta = new Vector2(410, 235);
-        orderTarget.anchoredPosition = new Vector2(0, -5);
-        orderText = CreateText("Order text", order.transform, 25);
+        orderTarget.sizeDelta = new Vector2(410, 285);
+        orderTarget.anchoredPosition = new Vector2(0, 2);
+        orderText = CreateText("Order text", order.transform, 30);
+        orderText.resizeTextMinSize = 24;
         var status = new GameObject("Status", typeof(RectTransform), typeof(Text));
         status.transform.SetParent(panel.transform, false);
         statusText = status.GetComponent<Text>();
@@ -478,12 +479,12 @@ public class PrototypeBoard : MonoBehaviour
         statusText.alignment = TextAnchor.MiddleCenter;
         statusText.color = new Color(0.96f, 0.87f, 0.68f);
         statusText.rectTransform.anchorMin = statusText.rectTransform.anchorMax = new Vector2(0.5f, 0);
-        statusText.rectTransform.sizeDelta = new Vector2(440, 100);
-        statusText.rectTransform.anchoredPosition = new Vector2(0, 135);
+        statusText.rectTransform.sizeDelta = new Vector2(440, 75);
+        statusText.rectTransform.anchoredPosition = new Vector2(0, 110);
         var refuse = CreateImage("Refuse order", panel.transform, new Color(0.58f, 0.25f, 0.18f));
         refuse.rectTransform.anchorMin = refuse.rectTransform.anchorMax = new Vector2(0.5f, 0);
-        refuse.rectTransform.sizeDelta = new Vector2(360, 65);
-        refuse.rectTransform.anchoredPosition = new Vector2(0, 45);
+        refuse.rectTransform.sizeDelta = new Vector2(360, 55);
+        refuse.rectTransform.anchoredPosition = new Vector2(0, 35);
         refuseButton = refuse.gameObject.AddComponent<Button>();
         refuseButton.onClick.AddListener(ConfirmRefusal);
         CreateText("Label", refuse.transform, 27).text = "Отказаться от заказа";
@@ -499,7 +500,12 @@ public class PrototypeBoard : MonoBehaviour
 
     private void RefreshCustomers()
     {
-        string[] requests = { "Хочу Daiquiri", "Сладкое и освежающее, без алкоголя", "Удиви необычным напитком" };
+        string[] requests =
+        {
+            "Daiquiri\nРом + лайм + сахар\nБез добавок — 100%",
+            "Сладкое и освежающее\nСладость 3–5 — 40%\nСвежесть 1–3 — 40%\nКрепость 0 — 20%",
+            "Необычный напиток\nАвторский состав — 40%\n≥3 разных ингредиента — 30%\n≥2 характеристики > 0 — 30%\nНе Daiquiri, Mojito или Berry Fizz"
+        };
         for (int i = 0; i < 3; i++)
         {
             var customer = shift.Customers[i];
@@ -507,7 +513,7 @@ public class PrototypeBoard : MonoBehaviour
         }
         orderText.text = shift.Customers[selectedCustomer].IsActive ? requests[selectedCustomer] : "Посетитель ушёл";
         refuseButton.interactable = shift.Phase == PrototypeShiftPhase.Playing && shift.Customers[selectedCustomer].IsActive;
-        statusText.text = "Баланс: $" + shift.Balance + "  Выручка: $" + shift.Revenue + "\nРепутация: " + shift.Reputation;
+        statusText.text = "Баланс: $" + shift.Balance + "  Выручка: $" + shift.Revenue + "/$" + shift.TargetRevenue + "\nРепутация: " + shift.Reputation;
     }
 
     private void ShowOverlay(string content, string buttonLabel, UnityEngine.Events.UnityAction action)
