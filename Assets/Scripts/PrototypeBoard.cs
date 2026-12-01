@@ -354,7 +354,7 @@ public class PrototypeBoard : MonoBehaviour
         ShowOverlay(message, supplyChoicesTaken == 0 ? "Пропустить" : "Завершить", () =>
         {
             ClearSupplyControls();
-            if (shift.ResolveSupply()) { overlay.SetActive(false); RefreshDetails(); }
+            if (shift.ResolveSupply()) { overlay.SetActive(false); RefreshCustomers(); RefreshDetails(); }
         });
         supplyControls = new GameObject("Supply choices", typeof(RectTransform));
         supplyControls.transform.SetParent(overlay.transform, false);
@@ -382,6 +382,7 @@ public class PrototypeBoard : MonoBehaviour
                 {
                     shift.ResolveSupply();
                     overlay.SetActive(false);
+                    RefreshCustomers();
                     RefreshDetails();
                 }
                 else ShowSupply();
@@ -672,6 +673,13 @@ public class PrototypeBoard : MonoBehaviour
         if (!card.IsFinished) return false;
         int before = shift.Reputation;
         if (!shift.TryServe(index, card.Mixture, out var result)) return false;
+        for (int offset = 1; offset <= shift.Customers.Count; offset++)
+        {
+            int next = (index + offset) % shift.Customers.Count;
+            if (!shift.Customers[next].IsActive) continue;
+            selectedCustomer = next;
+            break;
+        }
         cards[card.Slot] = null;
         if (selected == card) SetSelection(null);
         Destroy(card.gameObject);
