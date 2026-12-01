@@ -45,6 +45,7 @@ public class PrototypeBoard : MonoBehaviour
     private GameObject overlay;
     private Text overlayText;
     private Button overlayContinue;
+    private GameObject resultContent;
     private GameObject menuScreen;
     private RectTransform menuSafeArea;
     private RectTransform menuLayout;
@@ -658,6 +659,9 @@ public class PrototypeBoard : MonoBehaviour
             label.color = new Color(0.2f, 0.1f, 0.07f);
         }
         overlay.SetActive(true);
+        if (resultContent != null) Destroy(resultContent);
+        resultContent = null;
+        overlayText.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();
         if (pauseButton != null) pauseButton.transform.SetAsLastSibling();
         overlayText.text = content;
@@ -751,6 +755,7 @@ public class PrototypeBoard : MonoBehaviour
         tutorialPanel = null;
         tutorialArrow = null;
         overlay = null;
+        resultContent = null;
         supplyControls = null;
         System.Array.Clear(supplyTaken, 0, supplyTaken.Length);
         supplyChoicesTaken = 0;
@@ -806,21 +811,57 @@ public class PrototypeBoard : MonoBehaviour
         if (selected == card) SetSelection(null);
         Destroy(card.gameObject);
         RefreshCustomers();
-        string message = "Результат подачи\n";
-        foreach (var condition in result.Conditions)
-            message += (condition.Met ? "✓ " : "✗ ") + condition.Description + " (" + condition.Weight + "%)\n";
-        message += "Соответствие: " + result.MatchPercent + "%\nОплата: $" + result.BasePayment +
-            "\nЧаевые: $" + result.Tips + "\nБонус за разнообразие: $" + result.VarietyBonus +
-            "\nБонус за авторский напиток: $" + result.CreativeBonus + "\nИтого: $" + result.TotalPayment +
-            "\nИзменение репутации: " + (shift.Reputation - before);
-        if (shift.Phase == PrototypeShiftPhase.Finished)
-        {
-            pauseButton.gameObject.SetActive(false);
-            ShowOverlay(message, "Продолжить", ShowShiftResult);
-        }
-        else
-            ShowOverlay(message, "Продолжить", ContinueResult);
+        ShowServeResult(result, shift.Reputation - before);
         return true;
+    }
+
+    private void ShowServeResult(PrototypeOrderResult result, int reputationChange)
+    {
+        bool finished = shift.Phase == PrototypeShiftPhase.Finished;
+        if (finished) pauseButton.gameObject.SetActive(false);
+        ShowOverlay("", "Продолжить", finished ? (UnityEngine.Events.UnityAction)ShowShiftResult : ContinueResult);
+        overlayText.gameObject.SetActive(false);
+        resultContent = new GameObject("Serve result", typeof(RectTransform));
+        resultContent.transform.SetParent(overlayText.transform.parent, false);
+        Stretch((RectTransform)resultContent.transform);
+
+        string title = result.MatchPercent >= 75 ? "Гость доволен!" :
+            result.MatchPercent >= 50 ? "Неплохо, но можно лучше" : "Гостю не понравилось";
+        ResultLabel("Result heading", title, new Vector2(0, 340), new Vector2(900, 85), 49,
+            new Color(1f, 0.84f, 0.46f));
+        ResultLabel("Result payment", "+ $" + result.TotalPayment, new Vector2(0, 235),
+            new Vector2(800, 95), 66, new Color(0.98f, 0.87f, 0.65f));
+        ResultLabel("Result subtitle", "Получено за заказ", new Vector2(0, 175),
+            new Vector2(800, 55), 30, new Color(0.87f, 0.71f, 0.52f));
+
+        int i = 0;
+        foreach (var condition in result.Conditions)
+        {
+            string label = condition.Description;
+            if (label == "Сладость 3–5") label = "Подходящая сладость";
+            else if (label == "Свежесть 1–3") label = "Подходящая свежесть";
+            else if (label == "Не менее трёх разных ингредиентов") label = "Разные ингредиенты";
+            else if (label == "Не менее двух характеристик") label = "Разнообразный вкус";
+            ResultLabel("Condition " + i, (condition.Met ? "✓  " : "✗  ") + label,
+                new Vector2(0, 90 - i * 58), new Vector2(820, 52), 33,
+                condition.Met ? new Color(0.72f, 0.88f, 0.58f) : new Color(1f, 0.62f, 0.54f));
+            i++;
+        }
+        decimal extras = result.Tips + result.VarietyBonus + result.CreativeBonus;
+        string note = extras > 0 ? "Чаевые и бонусы включены в оплату" : "";
+        if (reputationChange < 0) note += (note.Length > 0 ? "\n" : "") + "Репутация −1";
+        ResultLabel("Result note", note, new Vector2(0, -175), new Vector2(850, 90), 28,
+            new Color(0.9f, 0.77f, 0.62f));
+    }
+
+    private void ResultLabel(string name, string content, Vector2 position, Vector2 size, int fontSize, Color color)
+    {
+        var text = CreateText(name, resultContent.transform, fontSize);
+        text.text = content;
+        text.color = color;
+        text.rectTransform.anchorMin = text.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        text.rectTransform.sizeDelta = size;
+        text.rectTransform.anchoredPosition = position;
     }
 
     private static Image CreateImage(string name, Transform parent, Color color)
