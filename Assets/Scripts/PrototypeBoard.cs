@@ -958,9 +958,13 @@ public class PrototypeBoard : MonoBehaviour
         }
         string state = selected.IsFinished ? "Готовый напиток" :
             mixture.IsLiquid ? "Можно закончить" : "Нужен жидкий ингредиент";
-        details.text = selected.DisplayName + "\n" + state + "\n" + composition +
-            "\nСладость: " + mixture.Sweetness + "\nКислотность: " + mixture.Acidity +
-            "\nКрепость: " + mixture.Strength + "\nСвежесть: " + mixture.Freshness;
+        string taste = "";
+        if (mixture.Sweetness > 0) taste += "сладкий";
+        if (mixture.Acidity > 0) taste += (taste.Length > 0 ? " · " : "") + "с кислинкой";
+        if (mixture.Freshness > 0) taste += (taste.Length > 0 ? " · " : "") + "освежающий";
+        if (taste.Length == 0) taste = "нейтральный";
+        details.text = selected.DisplayName + "\n" + state + "\n\nСостав: " + composition +
+            "\n\nВкус: " + taste + "\n" + (mixture.Strength > 0 ? "С алкоголем" : "Без алкоголя");
     }
 
     public void Drop(PrototypeBoardCard card, PointerEventData eventData)
