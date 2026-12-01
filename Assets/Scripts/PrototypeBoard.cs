@@ -32,6 +32,11 @@ public class PrototypeBoard : MonoBehaviour
     private Button refuseButton;
     private PrototypeShift shift;
     private int selectedCustomer;
+    private const string TutorialSeenKey = "prototype_tutorial_seen";
+    private GameObject tutorialPanel;
+    private Text tutorialText;
+    private RectTransform tutorialArrow;
+    private int tutorialStep = -1;
     private readonly RectTransform[] customerTargets = new RectTransform[3];
     private readonly Text[] customerLabels = new Text[3];
     private RectTransform orderTarget;
@@ -164,6 +169,7 @@ public class PrototypeBoard : MonoBehaviour
     private void Update()
     {
         if (canvas != null) UpdateSafeArea();
+        if (tutorialStep >= 0) UpdateTutorial();
     }
 
     private void UpdateSafeArea()
@@ -249,16 +255,128 @@ public class PrototypeBoard : MonoBehaviour
         title.rectTransform.sizeDelta = new Vector2(700, 150);
         title.rectTransform.anchoredPosition = new Vector2(0, 160);
         title.text = "Vinyl Bar";
-        var start = NavigationButton("Start shift", panel.transform, "Начать смену", new Vector2(0, -30), () =>
+        var start = NavigationButton("Start shift", panel.transform, "Начать смену", new Vector2(0, -10),
+            () => BeginShift(PlayerPrefs.GetInt(TutorialSeenKey, 0) == 0));
+        var tutorial = NavigationButton("Tutorial", panel.transform, "Обучение", new Vector2(0, -120), () => BeginShift(true));
+        var quit = NavigationButton("Quit", panel.transform, "Выход", new Vector2(0, -230), Application.Quit);
+        foreach (var button in new[] { start, tutorial, quit })
         {
-            Destroy(menuScreen);
-            menuScreen = null;
-            pauseButton.gameObject.SetActive(true);
-        });
-        var quit = NavigationButton("Quit", panel.transform, "Выход", new Vector2(0, -155), Application.Quit);
-        start.GetComponent<RectTransform>().sizeDelta = quit.GetComponent<RectTransform>().sizeDelta = new Vector2(520, 100);
-        start.GetComponentInChildren<Text>().fontSize = quit.GetComponentInChildren<Text>().fontSize = 42;
-        start.GetComponentInChildren<Text>().resizeTextMaxSize = quit.GetComponentInChildren<Text>().resizeTextMaxSize = 42;
+            button.GetComponent<RectTransform>().sizeDelta = new Vector2(520, 90);
+            button.GetComponentInChildren<Text>().fontSize = 40;
+            button.GetComponentInChildren<Text>().resizeTextMaxSize = 40;
+        }
+    }
+
+    private void BeginShift(bool showTutorial)
+    {
+        Destroy(menuScreen);
+        menuScreen = null;
+        pauseButton.gameObject.SetActive(true);
+        if (showTutorial) StartTutorial();
+    }
+
+    private void StartTutorial()
+    {
+        tutorialStep = 0;
+        tutorialArrow = new GameObject("Tutorial arrow", typeof(RectTransform)).GetComponent<RectTransform>();
+        tutorialArrow.SetParent(layout, false);
+        tutorialArrow.anchorMin = tutorialArrow.anchorMax = new Vector2(0.5f, 0.5f);
+        for (int i = 0; i < 10; i++)
+        {
+            var outline = CreateImage("Arrow outline", tutorialArrow, new Color(0.18f, 0.07f, 0.02f));
+            outline.raycastTarget = false;
+            outline.rectTransform.anchorMin = outline.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            var stroke = CreateImage("Arrow stroke", outline.transform, new Color(1f, 0.84f, 0.18f));
+            stroke.raycastTarget = false;
+            Stretch(stroke.rectTransform);
+            stroke.rectTransform.offsetMin = new Vector2(5, 0);
+            stroke.rectTransform.offsetMax = new Vector2(-5, 0);
+        }
+        var pointer = CreateText("Arrow head", tutorialArrow, 82);
+        pointer.text = "▲";
+        pointer.color = new Color(1f, 0.84f, 0.18f);
+        pointer.raycastTarget = false;
+        pointer.rectTransform.anchorMin = pointer.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        pointer.rectTransform.sizeDelta = new Vector2(100, 100);
+        var border = pointer.gameObject.AddComponent<Outline>();
+        border.effectColor = new Color(0.18f, 0.07f, 0.02f);
+        border.effectDistance = new Vector2(4, -4);
+        var panel = CreateImage("Tutorial panel", layout, new Color(0.12f, 0.06f, 0.04f, 0.97f));
+        tutorialPanel = panel.gameObject;
+        panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.rectTransform.sizeDelta = new Vector2(1300, 155);
+        panel.rectTransform.anchoredPosition = new Vector2(0, -415);
+        tutorialText = CreateText("Tutorial text", panel.transform, 37);
+        tutorialText.rectTransform.offsetMin = new Vector2(25, 12);
+        tutorialText.rectTransform.offsetMax = new Vector2(-270, -12);
+        var skip = NavigationButton("Skip tutorial", panel.transform, "Пропустить", new Vector2(510, 0), EndTutorial);
+        skip.GetComponent<RectTransform>().sizeDelta = new Vector2(230, 75);
+        UpdateTutorial();
+    }
+
+    private PrototypeBoardCard FindTutorialCard(int rum, int lime, int sugar)
+    {
+        foreach (var card in cards)
+            if (card != null && card.Mixture.Count("rum") == rum && card.Mixture.Count("lime") == lime &&
+                card.Mixture.Count("sugar") == sugar && card.Mixture.Count("mint") == 0 &&
+                card.Mixture.Count("soda") == 0 && card.Mixture.Count("strawberry") == 0)
+                return card;
+        return null;
+    }
+
+    private void UpdateTutorial()
+    {
+        var rum = FindTutorialCard(1, 0, 0);
+        var lime = FindTutorialCard(0, 1, 0);
+        var sugar = FindTutorialCard(0, 0, 1);
+        var mix = FindTutorialCard(1, 1, 0);
+        var drink = FindTutorialCard(1, 1, 1);
+        if (tutorialStep == 0 && selected == rum && rum != null) tutorialStep = 1;
+        if (tutorialStep == 1 && mix != null) tutorialStep = 2;
+        if (tutorialStep == 2 && drink != null) tutorialStep = 3;
+        if (tutorialStep == 3 && drink != null && selected == drink) tutorialStep = 4;
+        if (tutorialStep == 4 && drink != null && drink.IsFinished) tutorialStep = 5;
+
+        RectTransform target = null;
+        switch (tutorialStep)
+        {
+            case 0: tutorialText.text = "1/6  Нажми на ром, чтобы выбрать карточку."; target = rum != null ? rum.Rect : null; break;
+            case 1: tutorialText.text = "2/6  Перетащи лайм на ром — ингредиенты смешаются."; target = lime != null ? lime.Rect : null; break;
+            case 2: tutorialText.text = "3/6  Теперь перетащи сахар на получившуюся смесь."; target = sugar != null ? sugar.Rect : null; break;
+            case 3: tutorialText.text = "4/6  Нажми на смесь, чтобы выбрать её."; target = drink != null ? drink.Rect : null; break;
+            case 4: tutorialText.text = "5/6  Нажми «Закончить» — Daiquiri готов."; target = finishButton.GetComponent<RectTransform>(); break;
+            case 5: tutorialText.text = "6/6  Перетащи напиток первому гостю."; target = customerTargets[0]; break;
+        }
+        tutorialArrow.gameObject.SetActive(target != null);
+        if (target == null) return;
+        Vector2 end = layout.InverseTransformPoint(target.position);
+        Vector2 start = end + new Vector2(145, -135);
+        Vector2 control = end + new Vector2(140, 0);
+        Vector2 previous = start;
+        for (int i = 0; i < 10; i++)
+        {
+            float t = (i + 1) / 10f;
+            Vector2 point = (1 - t) * (1 - t) * start + 2 * (1 - t) * t * control + t * t * end;
+            Vector2 delta = point - previous;
+            var segment = (RectTransform)tutorialArrow.GetChild(i);
+            segment.anchoredPosition = (point + previous) / 2f;
+            segment.sizeDelta = new Vector2(25, delta.magnitude + 6);
+            segment.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(-delta.x, delta.y) * Mathf.Rad2Deg);
+            previous = point;
+        }
+        var head = (RectTransform)tutorialArrow.GetChild(10);
+        head.anchoredPosition = end;
+        head.localRotation = Quaternion.Euler(0, 0, 90);
+
+    }
+
+    private void EndTutorial()
+    {
+        tutorialStep = -1;
+        if (tutorialPanel != null) Destroy(tutorialPanel);
+        if (tutorialArrow != null) Destroy(tutorialArrow.gameObject);
+        PlayerPrefs.SetInt(TutorialSeenKey, 1);
+        PlayerPrefs.Save();
     }
 
     private void OpenPause()
@@ -629,6 +747,9 @@ public class PrototypeBoard : MonoBehaviour
         for (int i = 0; i < cards.Length; i++) cards[i] = null;
         selected = null;
         selectedCustomer = 0;
+        tutorialStep = -1;
+        tutorialPanel = null;
+        tutorialArrow = null;
         overlay = null;
         supplyControls = null;
         System.Array.Clear(supplyTaken, 0, supplyTaken.Length);
@@ -673,6 +794,7 @@ public class PrototypeBoard : MonoBehaviour
         if (!card.IsFinished) return false;
         int before = shift.Reputation;
         if (!shift.TryServe(index, card.Mixture, out var result)) return false;
+        if (tutorialStep >= 0) EndTutorial();
         for (int offset = 1; offset <= shift.Customers.Count; offset++)
         {
             int next = (index + offset) % shift.Customers.Count;
