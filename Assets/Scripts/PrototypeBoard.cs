@@ -51,6 +51,14 @@ public class PrototypeBoard : MonoBehaviour
     private RectTransform menuLayout;
     private GameObject pauseScreen;
     private Button pauseButton;
+    private Button helpButton;
+    private GameObject helpScreen;
+    private Text helpHeading;
+    private Text helpBody;
+    private Text helpPageLabel;
+    private Button helpPrevious;
+    private Button helpNext;
+    private int helpPage;
     private GameObject supplyControls;
     private Button returnSupplyButton;
     private readonly bool[] supplyTaken = new bool[3];
@@ -220,6 +228,10 @@ public class PrototypeBoard : MonoBehaviour
     {
         pauseButton = NavigationButton("Pause", layout, "Пауза", new Vector2(0, 455), OpenPause);
         pauseButton.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 65);
+        helpButton = NavigationButton("Help", layout, "?", new Vector2(170, 455), OpenHelp);
+        helpButton.GetComponent<RectTransform>().sizeDelta = new Vector2(70, 65);
+        var label = helpButton.GetComponentInChildren<Text>();
+        label.fontSize = label.resizeTextMaxSize = 42;
     }
 
     private GameObject CreateFullScreen(string name)
@@ -247,6 +259,7 @@ public class PrototypeBoard : MonoBehaviour
     private void ShowMenu()
     {
         pauseButton.gameObject.SetActive(false);
+        helpButton.gameObject.SetActive(false);
         menuScreen = CreateFullScreen("Main menu");
         var panel = CreateImage("Menu panel", menuLayout, new Color(0.12f, 0.06f, 0.04f, 0.88f));
         panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -273,6 +286,7 @@ public class PrototypeBoard : MonoBehaviour
         Destroy(menuScreen);
         menuScreen = null;
         pauseButton.gameObject.SetActive(true);
+        helpButton.gameObject.SetActive(true);
         if (showTutorial) StartTutorial();
     }
 
@@ -380,9 +394,81 @@ public class PrototypeBoard : MonoBehaviour
         PlayerPrefs.Save();
     }
 
+    private void OpenHelp()
+    {
+        if (menuScreen != null || pauseScreen != null || helpScreen != null ||
+            (overlay != null && overlay.activeSelf) || shift.Phase == PrototypeShiftPhase.Finished) return;
+        var backdrop = CreateImage("Help screen", layout, new Color(0, 0, 0, 0.85f));
+        Stretch(backdrop.rectTransform);
+        helpScreen = backdrop.gameObject;
+        var panel = CreateImage("Help panel", backdrop.transform, new Color(0.26f, 0.13f, 0.08f));
+        panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        panel.rectTransform.sizeDelta = new Vector2(1400, 850);
+
+        helpHeading = CreateText("Help heading", panel.transform, 52);
+        helpHeading.color = new Color(1f, 0.84f, 0.46f);
+        helpHeading.rectTransform.anchorMin = helpHeading.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        helpHeading.rectTransform.sizeDelta = new Vector2(1240, 85);
+        helpHeading.rectTransform.anchoredPosition = new Vector2(0, 315);
+        helpBody = CreateText("Help body", panel.transform, 38);
+        helpBody.alignment = TextAnchor.UpperLeft;
+        helpBody.rectTransform.anchorMin = helpBody.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        helpBody.rectTransform.sizeDelta = new Vector2(1210, 510);
+        helpBody.rectTransform.anchoredPosition = new Vector2(0, 5);
+        helpPageLabel = CreateText("Help page", panel.transform, 29);
+        helpPageLabel.rectTransform.anchorMin = helpPageLabel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        helpPageLabel.rectTransform.sizeDelta = new Vector2(200, 50);
+        helpPageLabel.rectTransform.anchoredPosition = new Vector2(0, -235);
+
+        helpPrevious = NavigationButton("Help previous", panel.transform, "Назад", new Vector2(-380, -320), () => ShowHelpPage(helpPage - 1));
+        helpNext = NavigationButton("Help next", panel.transform, "Дальше", new Vector2(380, -320), () => ShowHelpPage(helpPage + 1));
+        var close = NavigationButton("Help close", panel.transform, "Понятно", new Vector2(0, -320), CloseHelp);
+        foreach (var button in new[] { helpPrevious, helpNext, close })
+            button.GetComponent<RectTransform>().sizeDelta = new Vector2(320, 80);
+        ShowHelpPage(0);
+    }
+
+    private void ShowHelpPage(int page)
+    {
+        helpPage = Mathf.Clamp(page, 0, 2);
+        helpPageLabel.text = (helpPage + 1) + " / 3";
+        helpPrevious.interactable = helpPage > 0;
+        helpNext.interactable = helpPage < 2;
+        switch (helpPage)
+        {
+            case 0:
+                helpHeading.text = "Как играть";
+                helpBody.text = "Прочитай заказ гостя слева.\n\n" +
+                    "Перетащи одну карточку на другую, чтобы смешать ингредиенты.\n\n" +
+                    "Выбери смесь и нажми «Закончить». В напитке должен быть ром или содовая.\n\n" +
+                    "Перетащи готовый напиток на гостя. Нажми на карточку, чтобы посмотреть её состав и вкус.";
+                break;
+            case 1:
+                helpHeading.text = "Рецепты";
+                helpBody.text = "Daiquiri\nРом + лайм + сахар\n\n" +
+                    "Mojito\nРом + лайм + сахар + мята + содовая\n\n" +
+                    "Berry Fizz\nКлубника + сахар + содовая\n\n" +
+                    "Добавляй ингредиенты в любом порядке. Лишняя карточка меняет рецепт.";
+                break;
+            default:
+                helpHeading.text = "Гости и смена";
+                helpBody.text = "Цель смены — заработать $45 и сохранить репутацию.\n\n" +
+                    "Для сладкого напитка без алкоголя попробуй клубнику, сахар и содовую.\n\n" +
+                    "Для необычного напитка смешай разные ингредиенты с разными вкусами.\n\n" +
+                    "После подачи можно взять до двух разных карточек из поставки. Пока обслуживаешь одного гостя, остальные теряют терпение.";
+                break;
+        }
+    }
+
+    private void CloseHelp()
+    {
+        if (helpScreen != null) Destroy(helpScreen);
+        helpScreen = null;
+    }
+
     private void OpenPause()
     {
-        if (menuScreen != null || pauseScreen != null || shift.Phase == PrototypeShiftPhase.Finished) return;
+        if (menuScreen != null || pauseScreen != null || helpScreen != null || shift.Phase == PrototypeShiftPhase.Finished) return;
         pauseScreen = NavigationScreen("Pause screen", "Пауза");
         NavigationButton("Resume", pauseScreen.transform, "Продолжить", new Vector2(0, 90), ClosePause);
         NavigationButton("Restart", pauseScreen.transform, "Начать заново", new Vector2(0, -25), () => ConfirmPauseAction(true));
@@ -761,6 +847,7 @@ public class PrototypeBoard : MonoBehaviour
         supplyChoicesTaken = 0;
         menuScreen = null;
         pauseScreen = null;
+        helpScreen = null;
         Build(openMenu);
     }
 
